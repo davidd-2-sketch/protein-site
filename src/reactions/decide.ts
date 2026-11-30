@@ -8,8 +8,9 @@
       can't eliminate at all.
     • Secondary: good nucleophiles that are weak bases give SN2; strong bases give mainly E2
       (some SN2); weak nucleophiles/bases (water, alcohols) give SN1 and E1, slowly.
-    • Tertiary: too crowded for SN2. Strong bases give E2; anything weaker gives SN1 with E1
-      (together, from the same carbocation). Heat shifts SN1/E1 mixtures toward E1.
+    • Tertiary: too crowded for SN2. Strong bases give E2. Good nucleophiles that are weak
+      bases (I⁻, N₃⁻, RS⁻) give SN1. Weak nucleophiles/bases (water, alcohols) give SN1 with E1
+      (together, from the same carbocation); heat shifts that mixture toward E1.
   Real reactions often give mixtures; the guide names a main pathway and the usual
   competitor, never percentages.
 */
@@ -123,6 +124,17 @@ export function predict(sub: Substrate, reagent: Reagent, heat: boolean): Predic
       slow: false,
       product: `${alkene}${k === 'bulkyBase' ? ' (more of the less substituted alkene: Hofmann)' : ' (mostly the more substituted alkene: Zaitsev)'}`,
       why: ['The carbon is far too crowded for SN2.', 'A strong base doesn’t wait for a carbocation: it removes a β-hydrogen right away (E2).'],
+    }
+  if (k === 'goodNuc')
+    return {
+      main: 'SN1',
+      minor: null,
+      slow: false,
+      product: subst,
+      why: [
+        'Too crowded for SN2, but the tertiary carbocation is stable enough to form on its own.',
+        `${reagent.name} is a good nucleophile but a weak base, so it bonds to the carbocation (SN1) rather than removing an H. Elimination is minor${heat ? ', even with heat' : ''}.`,
+      ],
     }
   return {
     main: heat ? 'E1' : 'SN1',

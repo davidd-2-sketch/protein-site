@@ -54,6 +54,8 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
       return { kind: 'illustrative', name: 'Periodic table' }
     case 'sn2':
       return { kind: 'illustrative', name: 'A moment in a reaction' }
+    case 'substrate':
+      return { kind: 'illustrative', name: 'Alkyl halide', source: 'the glowing carbon holds the halogen' }
     case 'polarity':
       return { kind: 'illustrative', name: 'Bond dipoles' }
     case 'lewis':
@@ -319,7 +321,7 @@ function Finish({ round, results, onAgain, onDone, focus }: { round: Question[];
     for (const q of misses) {
       const r = q.review
       const to =
-        r.module === 'reaction' ? '/reaction' : r.module === 'polarity' ? '/polarity' : `${MODULES[r.module].path}${r.lessonId ? `?lesson=${r.lessonId}&step=0` : ''}`
+        r.module === 'reaction' ? `/reaction${r.lessonId ? `?m=${r.lessonId}` : ''}` : r.module === 'polarity' ? '/polarity' : `${MODULES[r.module].path}${r.lessonId ? `?lesson=${r.lessonId}&step=0` : ''}`
       seen.set(to, { label: r.label, to })
     }
     return [...seen.values()]

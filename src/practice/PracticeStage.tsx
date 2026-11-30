@@ -38,6 +38,7 @@ import type { SMolecule } from '../stereo/smiles'
 import StereoLabels from '../stereo/StereoLabels'
 import { StereoScene } from '../stereo/StereoScene'
 import { REACTIONS } from '../reactions/reactions'
+import { fromSmiles } from '../stereo/smiles'
 import Icon from '../components/Icon'
 import type { Interaction, LewisCard, Visual } from './questions'
 
@@ -88,6 +89,8 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
       )
     case 'conform':
       return visual.mode === 'newman' ? <NewmanStage visual={visual} /> : <ChairStage key={cardId} visual={visual} revealed={revealed} />
+    case 'substrate':
+      return <SubstrateStage visual={visual} />
     case 'stereo':
       return <StereoStage key={cardId} visual={visual} revealed={revealed} interaction={live ? interaction : undefined} onAttempt={onAttempt} />
     case 'enzyme3d':
@@ -191,6 +194,18 @@ function Stereo3D({ visual, revealed, model, other, interaction, onAttempt }: { 
         onAttempt?.(ok, ok ? undefined : model.atoms[atom].el === 'C' ? 'That carbon doesn’t have four different groups.' : 'Stereocenters here are carbons.')
       }}
     >
+      {scene && <StereoLabels scene={scene} opts={opts} />}
+    </div>
+  )
+}
+
+function SubstrateStage({ visual }: { visual: Extract<Visual, { kind: 'substrate' }> }) {
+  const [host, scene] = useScene((el) => new StereoScene(el))
+  const model = useMemo(() => fromSmiles(visual.smiles), [visual.smiles])
+  useEffect(() => scene?.setView({ model, center: visual.center, orient: 'seeded', seed: visual.seed, forceHalo: true }), [scene, model, visual])
+  const opts = useMemo(() => ({ elements: true, priorities: false, rs: false }), [])
+  return (
+    <div className="practice-canvas" ref={host}>
       {scene && <StereoLabels scene={scene} opts={opts} />}
     </div>
   )

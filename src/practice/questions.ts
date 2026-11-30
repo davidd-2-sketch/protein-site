@@ -27,6 +27,7 @@ import { pick, shuffle, withChoices } from './util'
 import { MORE_SKILLS, moreFromId, type Skill } from './more'
 import { STEREO_SKILLS, stereoFromId } from './stereo'
 import { CONFORM_SKILLS, conformFromId } from './conform'
+import { ELIM_SKILLS, elimFromId } from './elim'
 import { formalCharges, LEWIS, lewisById, valenceTotal, VALENCE, type LForm } from '../lewis/molecules'
 import { DIAGRAMS, diatomicById, fill, fmtOrder, ionFormula } from '../mo/diatomics'
 
@@ -36,7 +37,7 @@ export const TOPICS: { id: Topic; name: string; blurb: string }[] = [
   { id: 'shapes', name: 'Shapes', blurb: 'Shapes of real molecules, lone pairs, bond angles, and hybridization.' },
   { id: 'orbitals', name: 'Orbitals', blurb: 'Quantum numbers, nodes, hybrids, and σ and π bonds.' },
   { id: 'trends', name: 'Trends', blurb: 'Compare, rank, and pick elements on the 3D periodic table.' },
-  { id: 'reactions', name: 'Reactions', blurb: 'SN1 vs SN2: substrates, solvents, nucleophiles, and frozen frames.' },
+  { id: 'reactions', name: 'Reactions', blurb: 'SN1, SN2, E1 and E2: which mechanism, substrates, Zaitsev vs Hofmann, rings, and frozen frames.' },
   { id: 'polarity', name: 'Polarity', blurb: 'Bond polarity, which end is δ−, and polar vs nonpolar shapes.' },
   { id: 'enzymes', name: 'Enzymes', blurb: 'Kinetics graphs, inhibitors and Km/Vmax, and real active sites.' },
   { id: 'lewis', name: 'Lewis structures', blurb: 'Draw structures yourself, find formal charges, resonance, and exceptions.' },
@@ -50,8 +51,10 @@ export type Visual =
   | { kind: 'vsepr'; before: SceneState; after: SceneState; hullBefore?: boolean; hullAfter?: boolean; arcsAfter: boolean }
   | { kind: 'orbital'; before: OrbitalView & { axes?: boolean }; after?: OrbitalView & { axes?: boolean } }
   | { kind: 'trends'; before: { props: PropId[]; flat: boolean; focus: number[] }; after: { props: PropId[]; flat: boolean; focus: number[] } }
-  /** A frozen frame of the SN2 (default) or SN1 reaction, at timeline position s (0–1). */
-  | { kind: 'sn2'; s: number; mech?: 'sn2' | 'sn1' }
+  /** A frozen frame of the SN2 (default), SN1, E2 or E1 reaction, at timeline position s (0–1). */
+  | { kind: 'sn2'; s: number; mech?: 'sn2' | 'sn1' | 'e2' | 'e1' }
+  /** An alkyl halide in 3D, the carbon holding the leaving group glowing (practice/elim.ts). */
+  | { kind: 'substrate'; smiles: string; center: number; seed: number }
   /**
    * The bond-dipole model (see practice/polarModels.ts for the ID forms): arrows beside the
    * bonds, summed tip-to-tail once answered. arrowsAfter = arrows and δ+/δ− appear only
@@ -790,7 +793,7 @@ export function fromId(id: string): Question | null {
       case 'momag':
         return MAG_MOLECULES.includes(p[0]) ? moMagnetism(p[0]) : null
       default:
-        return moreFromId(kind, p) ?? stereoFromId(kind, p) ?? conformFromId(kind, p)
+        return moreFromId(kind, p) ?? stereoFromId(kind, p) ?? conformFromId(kind, p) ?? elimFromId(kind, p)
     }
   } catch {
     /* an old or malformed ID: skip it */
@@ -829,7 +832,7 @@ const BASE_SKILLS: Record<string, Skill> = {
   momag: { topic: 'mo', name: 'paramagnetic or diamagnetic', share: 0.7, random: () => `momag:${pick(MAG_MOLECULES)}` },
 }
 
-export const SKILLS: Record<string, Skill> = { ...BASE_SKILLS, ...MORE_SKILLS, ...STEREO_SKILLS, ...CONFORM_SKILLS }
+export const SKILLS: Record<string, Skill> = { ...BASE_SKILLS, ...MORE_SKILLS, ...STEREO_SKILLS, ...CONFORM_SKILLS, ...ELIM_SKILLS }
 export const skillOf = (id: string) => id.split(':')[0]
 export const skillsFor = (topic: Topic) => Object.keys(SKILLS).filter((k) => SKILLS[k].topic === topic)
 

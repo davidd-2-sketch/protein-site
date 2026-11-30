@@ -198,3 +198,12 @@ Verified 2026-11-30:
   "A Summary of Reactivity", cross-checked with the Rose-Hulman SN1/SN2/E1/E2 table and Lumen
   (SUNY Potsdam) §8.6. Weak nucleophiles on methyl/1° give only a very slow SN2 (sources agree).
   The guide gives a main pathway and the usual competitor, never percentages.
+- Correction (2026-11-30): tertiary + good nucleophile/weak base (I⁻, N₃⁻, RS⁻) → SN1 only, not
+  SN1/E1 ("nucleophile only" reagents substitute; Pearson summary: 1° → SN2, 2° → SN2/SN1,
+  3° → SN1). Heat does not turn these into E1 in the guide.
+- E1/E2 practice (`src/practice/elim.ts`): "Which mechanism?" cards use only clear-cut cases
+  (no weak reagents on methyl/1°/2°). Zaitsev cards apply the rule (more substituted alkene) to
+  ethoxide reactions; the only bulky-base (Hofmann) card is 2-bromo-2-methylbutane, the example
+  with numbers in two sources. Ring cards: E2 needs the leaving group axial; cis-1-bromo-4-tert-
+  butylcyclohexane (Br axial) eliminates much faster than trans (Br equatorial, locked) — MSU
+  Virtual Textbook and LibreTexts §11.9 (no rate ratio quoted for this pair, so none is given).

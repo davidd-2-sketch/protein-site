@@ -36,6 +36,9 @@ describe('Which mechanism? (OpenStax §11.12 rules)', () => {
     }
     expect(main('tertiary', 'ethoxide')).toBe('E2')
     expect(main('tertiary', 'iodide')).toBe('SN1')
+    // "nucleophile only" reagents substitute: SN1, even with heat
+    expect(main('tertiary', 'azide', true)).toBe('SN1')
+    expect(predict('tertiary', R('thiolate'), true).minor).toBeNull()
     expect(main('tertiary', 'water')).toBe('SN1')
     expect(main('tertiary', 'ethanol', true)).toBe('E1')
   })
