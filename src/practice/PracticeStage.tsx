@@ -29,6 +29,10 @@ import { sceneFor } from '../lewis/shape3d'
 import { arrowCount, checkFill, DIAGRAMS, diatomicById, emptyArrows, type Arrows } from '../mo/diatomics'
 import MoDiagram from '../mo/MoDiagram'
 import FischerDrawing from '../stereo/FischerDrawing'
+import NewmanDrawing from '../conform/NewmanDrawing'
+import { CHAINS, chainModel, newmanAngles } from '../conform/chains'
+import { ConformScene } from '../conform/ConformScene'
+import { groupName } from '../stereo/fischer'
 import { fischerOf, isomer, isomerName, libById } from '../stereo/library'
 import type { SMolecule } from '../stereo/smiles'
 import StereoLabels from '../stereo/StereoLabels'
@@ -82,6 +86,8 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
           <EnergyChart showUncatalyzed showCatalyzed hints={false} />
         </div>
       )
+    case 'conform':
+      return visual.mode === 'newman' ? <NewmanStage visual={visual} /> : <ChairStage key={cardId} visual={visual} revealed={revealed} />
     case 'stereo':
       return <StereoStage key={cardId} visual={visual} revealed={revealed} interaction={live ? interaction : undefined} onAttempt={onAttempt} />
     case 'enzyme3d':
@@ -91,6 +97,31 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
         </Suspense>
       )
   }
+}
+
+/** One to three Newman projections of a chain (labeled A, B, C when there are several). */
+function NewmanStage({ visual }: { visual: Extract<Visual, { kind: 'conform'; mode: 'newman' }> }) {
+  const m = chainModel(visual.chain)
+  const many = visual.phis.length > 1
+  return (
+    <div className="practice-canvas practice-flat practice-newman">
+      {visual.phis.map((phi, i) => {
+        const { front, back } = newmanAngles(visual.chain, phi)
+        const c = CHAINS[visual.chain]
+        const g = (list: typeof front, from: number) => list.map((x) => ({ angle: (x.angle + visual.rot) % 360, label: groupName(m, from, x.atom) }))
+        return <NewmanDrawing key={i} front={g(front, c.front)} back={g(back, c.back)} title={many ? `${'ABC'[i]}` : `Newman · ${c.bond}`} />
+      })}
+    </div>
+  )
+}
+
+/** A cyclohexane chair; answering can play the ring flip and show 1,3-diaxial contacts. */
+function ChairStage({ visual, revealed }: { visual: Extract<Visual, { kind: 'conform'; mode: 'ring' }>; revealed: boolean }) {
+  const [host, scene] = useScene((el) => new ConformScene(el))
+  useEffect(() => {
+    scene?.setView({ kind: 'ring', subs: visual.subs, flipped: revealed && visual.flipAfter ? !visual.flipped : visual.flipped, diaxial: revealed && !!visual.diaxialAfter })
+  }, [scene, visual, revealed])
+  return <div className="practice-canvas" ref={host} />
 }
 
 /** A stereochemistry card: a molecule in 3D from a repeatable angle, or Fischer projections. */

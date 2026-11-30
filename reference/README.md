@@ -171,3 +171,8 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
   trans-1,2 3.8 vs 15.2 — OpenStax §4.8 adaptations at ncstate.pressbooks.pub and LibreTexts
   4.08). Interactions without a textbook value (two axial groups 1,3 on one face; gauche
   between non-methyl neighbors) are shown as "not counted", never guessed.
+- Practice cards (src/practice/conform.ts) use only the values above; answers are computed.
+  Key-idea cards restate verified points (torsional vs steric strain, 1,3-diaxial = gauche
+  butane per OpenStax §4.7, ring flip ≈ 10⁵ s⁻¹, cis-1,2-dimethyl chairs equal at 11.4 kJ/mol).
+  Equilibrium percentages use K = e^(ΔE/RT) at 298 K (e.g. methyl 7.6 kJ/mol → 95.6%,
+  which textbooks round to 95:5).

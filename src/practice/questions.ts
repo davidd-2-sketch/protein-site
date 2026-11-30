@@ -26,10 +26,11 @@ import type { Quiz } from '../lessons/types'
 import { pick, shuffle, withChoices } from './util'
 import { MORE_SKILLS, moreFromId, type Skill } from './more'
 import { STEREO_SKILLS, stereoFromId } from './stereo'
+import { CONFORM_SKILLS, conformFromId } from './conform'
 import { formalCharges, LEWIS, lewisById, valenceTotal, VALENCE, type LForm } from '../lewis/molecules'
 import { DIAGRAMS, diatomicById, fill, fmtOrder, ionFormula } from '../mo/diatomics'
 
-export type Topic = 'shapes' | 'orbitals' | 'trends' | 'reactions' | 'polarity' | 'enzymes' | 'lewis' | 'mo' | 'stereo'
+export type Topic = 'shapes' | 'orbitals' | 'trends' | 'reactions' | 'polarity' | 'enzymes' | 'lewis' | 'mo' | 'stereo' | 'conform'
 
 export const TOPICS: { id: Topic; name: string; blurb: string }[] = [
   { id: 'shapes', name: 'Shapes', blurb: 'Shapes of real molecules, lone pairs, bond angles, and hybridization.' },
@@ -41,6 +42,7 @@ export const TOPICS: { id: Topic; name: string; blurb: string }[] = [
   { id: 'lewis', name: 'Lewis structures', blurb: 'Draw structures yourself, find formal charges, resonance, and exceptions.' },
   { id: 'mo', name: 'MO theory', blurb: 'Fill MO diagrams yourself; bond order, unpaired electrons, and magnetism.' },
   { id: 'stereo', name: 'Stereochemistry', blurb: 'R and S in 3D, Fischer projections, D and L, enantiomers, diastereomers, meso, and sugars.' },
+  { id: 'conform', name: 'Conformations', blurb: 'Newman projections and energies, chairs, ring flips, axial vs equatorial, cis and trans rings.' },
 ]
 
 /** What to draw, before and after answering. */
@@ -66,6 +68,9 @@ export type Visual =
   | { kind: 'mo'; molecule: string; electrons: number; filledBefore: boolean }
   /** A real enzyme structure; `after` replaces it once answered. Highlight = one residue. */
   | { kind: 'enzyme3d'; structure: StructureId; after?: StructureId; highlight?: { chain: string; seq: number; label: string } }
+  /** Newman projection(s) of a chain, or a cyclohexane chair (practice/conform.ts). */
+  | { kind: 'conform'; mode: 'newman'; chain: import('../conform/chains').Chain; phis: number[]; rot: number }
+  | { kind: 'conform'; mode: 'ring'; subs: import('../conform/ConformScene').Sub[]; flipped: boolean; flipAfter?: boolean; diaxialAfter?: boolean }
   /** A stereoisomer (practice/stereo.ts) in 3D from a repeatable angle, or as a Fischer projection. */
   | { kind: 'stereo'; mol: string; mask: number; seed: number; center?: number; view?: 'toward'; priorities?: boolean; arrow?: boolean; reveal?: 'away'; revealPriorities?: boolean; revealCenters?: boolean; hideHalo?: boolean; compare?: { mask: number; seed: number }; fischer?: 'one' | 'pair'; fischerMark?: number; hideName?: boolean; mirror?: boolean }
 
@@ -785,7 +790,7 @@ export function fromId(id: string): Question | null {
       case 'momag':
         return MAG_MOLECULES.includes(p[0]) ? moMagnetism(p[0]) : null
       default:
-        return moreFromId(kind, p) ?? stereoFromId(kind, p)
+        return moreFromId(kind, p) ?? stereoFromId(kind, p) ?? conformFromId(kind, p)
     }
   } catch {
     /* an old or malformed ID: skip it */
@@ -824,7 +829,7 @@ const BASE_SKILLS: Record<string, Skill> = {
   momag: { topic: 'mo', name: 'paramagnetic or diamagnetic', share: 0.7, random: () => `momag:${pick(MAG_MOLECULES)}` },
 }
 
-export const SKILLS: Record<string, Skill> = { ...BASE_SKILLS, ...MORE_SKILLS, ...STEREO_SKILLS }
+export const SKILLS: Record<string, Skill> = { ...BASE_SKILLS, ...MORE_SKILLS, ...STEREO_SKILLS, ...CONFORM_SKILLS }
 export const skillOf = (id: string) => id.split(':')[0]
 export const skillsFor = (topic: Topic) => Object.keys(SKILLS).filter((k) => SKILLS[k].topic === topic)
 

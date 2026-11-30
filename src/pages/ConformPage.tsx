@@ -336,6 +336,7 @@ export default function ConformPage() {
       onExit={L.exit}
       onClose={() => setMode('explore')}
       onQuizDone={L.onQuizDone}
+      practiceTopic="conform"
     />
   )
 
