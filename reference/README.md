@@ -131,6 +131,10 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
 - Textbook facts checked in tests/stereoLibrary.test.ts: all L amino acids are S except
   cysteine (R); D sugars are D by the Fischer rule; D-glucose's Fischer OH pattern is
   right, left, right, right; glucose/mannose are C2 epimers and glucose/galactose C4 epimers.
+- Biochem facts on practice cards, verified 2026-11-30: thalidomide's enantiomers interconvert
+  in vivo (reviews on PMC, e.g. PMC6244226); the liver's ketone body is D-/(R)-3-hydroxybutyrate
+  (Yao et al., PMC8377336); aconitase gives (2R,3S)-isocitrate (= PubChem's (1R,2S) name, which
+  numbers the propane chain).
 - Optical-activity practice cards use made-up rotation values for "a chiral compound", and
   say so; no real compound's [α] is invented.
 
@@ -143,7 +147,18 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
   OH 2.1, Cl 1.0, Br 1.0. Axial methyl = 7.6 kJ/mol (≈95:5 equatorial at 25 °C);
   axial tert-butyl = 22.8 kJ/mol (>99.9% equatorial).
 - Ring-flip intermediates quoted in the lessons: half-chair ≈ 45 kJ/mol, twist-boat ≈ 23 kJ/mol
-  above the chair (standard textbook values).
+  above the chair; flip rate ≈ 10⁵ s⁻¹ at room temperature.
+- **Verified 2026-11-30 against published sources:**
+  - Butane/ethane increments (4.0, 6.0, 11, 3.8; totals 12, 16, 19 kJ/mol): Fundamentals of
+    Organic Chemistry, ch. 18 (open.maricopa.edu/fundamentalsoforganicchemistry), JoVE 11709.
+  - 1,3-diaxial values per H: OpenStax Organic Chemistry (McMurry), Table 4.1, §4.7
+    (openstax.org/books/organic-chemistry/pages/4-7-conformations-of-monosubstituted-cyclohexanes).
+  - Ring flip: Wikipedia "Ring flip" (half-chair 10.8 kcal/mol ≈ 45 kJ/mol, ~10⁵ s⁻¹; twist-boat
+    5.5 kcal/mol ≈ 23 kJ/mol); KPU Organic Chemistry (≈ 45 kJ/mol).
+  - Butane anti population: sources range ~60–80% (Roberts & Caserio via LibreTexts 63%;
+    Wikipedia ~69%), so the lesson gives the range rather than one number.
+  - Origin of ethane's barrier is debated (Pophristic & Goodman, Nature 2001, argue
+    hyperconjugation); the lesson says so.
 - The energy curve between textbook points is a schematic cosine series; the ring-flip path
   uses Cremer–Pople puckering coordinates (Q = 0.63 Å) and is illustrative, not computed.
 - Checked in tests/conform.test.ts: the curve passes through the textbook values; the chair

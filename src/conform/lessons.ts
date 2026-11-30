@@ -50,7 +50,7 @@ export const CONFORM_LESSONS: Lesson<ConformStep>[] = [
           standard:
             'Groups joined by a single (σ) bond can rotate around it, because the overlap of the bonding orbitals doesn’t depend on the angle. The different shapes a molecule passes through as it turns are called conformations.',
           deep:
-            'Rotation about a σ bond leaves the σ overlap unchanged, so conformations interconvert rapidly at room temperature (around 10¹⁰–10¹¹ per second for ethane). Conformations differ by rotation only; they are not different compounds.',
+            'Rotation about a σ bond leaves the σ overlap unchanged, so conformations interconvert far too fast to separate at room temperature. Conformations differ by rotation only; they are not different compounds.',
         },
         view: { scene: ethane(60, 'side', true) },
       },
@@ -71,7 +71,7 @@ export const CONFORM_LESSONS: Lesson<ConformStep>[] = [
           standard:
             'Turn by 60° and each back C–H lines up behind a front C–H: the eclipsed conformation. It is about 12 kJ/mol higher in energy (3 × 4.0 kJ/mol for the three H↔H eclipsing interactions). This energy cost is called torsional strain.',
           deep:
-            'The 12 kJ/mol barrier is torsional strain: mostly the repulsion between the bonding electron pairs (with some loss of stabilizing σ→σ* hyperconjugation that the staggered form enjoys). It is small next to thermal energy at room temperature, so rotation is fast.',
+            'The 12 kJ/mol barrier is called torsional strain. Its physical cause is still debated: textbooks usually describe repulsion between the bonding electron pairs, while some studies argue the staggered form is favored mainly by σ→σ* hyperconjugation. Either way, the barrier is small enough that rotation is fast at room temperature.',
         },
         view: { scene: ethane(0), newman: true, energy: true },
       },
@@ -111,7 +111,7 @@ export const CONFORM_LESSONS: Lesson<ConformStep>[] = [
         text: {
           simple: 'Butane’s middle bond has a CH₃ on each carbon. When the two CH₃ groups point opposite ways, they are as far apart as possible: anti. This is the lowest energy.',
           standard: 'Looking down butane’s C2–C3 bond, each carbon carries one CH₃. With the CH₃ groups 180° apart, the conformation is anti: staggered, and the big groups as far apart as possible. It is the lowest-energy conformation (0 kJ/mol).',
-          deep: 'Anti butane (dihedral CH₃–C–C–CH₃ = 180°) has no eclipsing and no gauche interaction; it is the global minimum, and about 70% of butane molecules are anti at room temperature.',
+          deep: 'Anti butane (dihedral CH₃–C–C–CH₃ = 180°) has no eclipsing and no gauche interaction; it is the global minimum. Most butane molecules are anti at room temperature (published estimates range from about 60% to 80%).',
         },
         view: { scene: butane(180), newman: true, energy: true },
       },

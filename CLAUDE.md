@@ -31,6 +31,11 @@ Vercel from the `main` branch of github.com/davidd-2-sketch/protein-site.
 - Accuracy first. Use real data with sources recorded in `reference/`. Check residue
   numbers and names against the actual structure file, not memory. If unsure about a
   scientific detail, say so instead of guessing. Add automated science tests in `tests/`.
+- The owner has not taken organic chemistry or biochemistry and can't check that content
+  themselves. For every Organic or Biochem feature: verify each number and claim against
+  published sources (textbooks, LibreTexts, primary data, PubChem/PDB), not memory; record
+  the sources in `reference/`; and in the summary, say which claims were verified and which
+  rest on a single or uncertain source.
 - Performance matters: the site must run smoothly on weak laptops and Chromebooks. New 3D
   views must use `src/three/quality3d.ts` (createRenderer, addLighting, glossy,
   sphereGeometry) so the "fast" graphics profile in `src/perf/quality.ts` applies.
