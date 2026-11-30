@@ -17,10 +17,10 @@ import { Stage3D } from '../three/Stage3D'
 import { glossy, sphereGeometry, type GlossyMaterial } from '../three/quality3d'
 import { elementStyle } from '../three/elements'
 import { MolMeshes, frameRotation } from '../stereo/StereoScene'
-import { fromSmiles, type SMolecule, type Vec3 } from '../stereo/smiles'
+import type { SMolecule, Vec3 } from '../stereo/smiles'
 import { neighborsOf } from '../stereo/cip'
 import { isAxial, ringCarbons, slots, v3 } from './chair'
-import type { Chain } from './energy'
+import { CHAINS, chainModel, chainPositions, chainRef, type Chain } from './chains'
 
 export type RingGroup = 'H' | 'CH3' | 'tBu' | 'OH' | 'Cl' | 'Br' | 'Et' | 'iPr'
 export interface Sub {
@@ -38,62 +38,7 @@ const AX = '#6fe3ff'
 const EQ = '#ffd27a'
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const V = (p: Vec3) => new THREE.Vector3(p[0], p[1], p[2])
-
-/* ---------------------------------------------------------------- chains */
-const CHAINS: Record<Chain, { smiles: string; front: number; back: number; ref: [number, number, number, number] | null }> = {
-  ethane: { smiles: 'CC', front: 0, back: 1, ref: null },
-  butane: { smiles: 'CCCC', front: 1, back: 2, ref: [0, 1, 2, 3] },
-}
-
-function dihedralDeg(p: Vec3[], a: number, b: number, c: number, d: number) {
-  const b1 = v3.sub(p[b], p[a])
-  const b2 = v3.sub(p[c], p[b])
-  const b3 = v3.sub(p[d], p[c])
-  const n1 = v3.cross(b1, b2)
-  const n2 = v3.cross(b2, b3)
-  const m1 = v3.cross(n1, v3.norm(b2))
-  return (Math.atan2(v3.dot(m1, n2), v3.dot(n1, n2)) * 180) / Math.PI
-}
-
-function rotateAbout(p: Vec3, origin: Vec3, axis: Vec3, ang: number): Vec3 {
-  const v = v3.sub(p, origin)
-  const c = Math.cos(ang)
-  const s = Math.sin(ang)
-  const r = v3.add(v3.add(v3.mul(v, c), v3.mul(v3.cross(axis, v), s)), v3.mul(axis, v3.dot(axis, v) * (1 - c)))
-  return v3.add(origin, r)
-}
-
-/** The chain's atoms with the C–C bond turned to dihedral φ (degrees). */
-export function chainPositions(chain: Chain, model: SMolecule, phi: number): Vec3[] {
-  const c = CHAINS[chain]
-  const pos = model.atoms.map((a) => a.pos)
-  const ref = c.ref ?? [neighborsOf(model, c.front).find((k) => k !== c.back)!, c.front, c.back, neighborsOf(model, c.back).find((k) => k !== c.front)!]
-  const now = dihedralDeg(pos, ...ref)
-  const axis = v3.norm(v3.sub(pos[c.back], pos[c.front]))
-  // Everything on the back carbon's side turns.
-  const side = new Set([c.back])
-  const stack = [c.back]
-  while (stack.length) {
-    const i = stack.pop()!
-    for (const k of neighborsOf(model, i)) {
-      if (k === c.front || side.has(k)) continue
-      side.add(k)
-      stack.push(k)
-    }
-  }
-  // Turning the back carbon's groups by +θ about front→back lowers the dihedral by θ.
-  const ang = (-(phi - now) * Math.PI) / 180
-  return pos.map((p, i) => (side.has(i) && i !== c.back ? rotateAbout(p, pos[c.back], axis, ang) : p))
-}
-
-/** The reference dihedral atoms for a chain (CH₃–C–C–CH₃ for butane, H–C–C–H for ethane). */
-export function chainRef(chain: Chain, model: SMolecule) {
-  const c = CHAINS[chain]
-  return c.ref ?? ([neighborsOf(model, c.front).find((k) => k !== c.back)!, c.front, c.back, neighborsOf(model, c.back).find((k) => k !== c.front)!] as [number, number, number, number])
-}
-
-export const chainModel = (chain: Chain) => fromSmiles(CHAINS[chain].smiles)
-export const chainAxis = (chain: Chain) => CHAINS[chain]
+const chainAxis = (chain: Chain) => CHAINS[chain]
 
 /* ---------------------------------------------------------------- rings */
 interface RingAtom {
@@ -322,8 +267,8 @@ export class ConformScene {
     const m = this.chainModel!
     const front = V(m.atoms[c.front].pos)
     const axis = V(m.atoms[c.back].pos).sub(front)
-    // "Up" on screen: the front carbon's first other group.
-    const upAtom = neighborsOf(m, c.front).find((k) => k !== c.back)!
+    // "Up" on screen: the front carbon's reference group.
+    const upAtom = chainRef(v.chain)[0]
     const up = V(m.atoms[upAtom].pos).sub(front)
     if (v.camera === 'newman') return frameRotation(axis, up, new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0))
     const side = frameRotation(axis, up, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))
@@ -364,7 +309,7 @@ export class ConformScene {
   positions(): Vec3[] {
     const v = this.view
     if (!v) return []
-    if (v.kind === 'chain') return chainPositions(v.chain, this.chainModel!, this.phi.value)
+    if (v.kind === 'chain') return chainPositions(v.chain, this.phi.value)
     return ringPositions(this.ring!, this.theta.value)
   }
 
@@ -415,7 +360,7 @@ export class ConformScene {
     const pos = this.positions()
     const m: SMolecule = { atoms: this.chainModel.atoms.map((a, i) => ({ el: a.el, pos: pos[i] })), bonds: this.chainModel.bonds }
     const axis = v3.norm(v3.sub(pos[c.back], pos[c.front]))
-    const upAtom = neighborsOf(m, c.front).find((k) => k !== c.back)!
+    const upAtom = chainRef(v.chain)[0]
     let up = v3.sub(pos[upAtom], pos[c.front])
     up = v3.norm(v3.sub(up, v3.mul(axis, v3.dot(up, axis))))
     // Looking down the axis: screen x = up × axis… chosen so angles run clockwise.

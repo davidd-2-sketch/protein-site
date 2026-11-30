@@ -164,3 +164,10 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
 - Checked in tests/conform.test.ts: the curve passes through the textbook values; the chair
   has C–C ≈ 1.53 Å and C–C–C ≈ 111°; axial bonds are parallel to the ring axis; a flip swaps
   axial/equatorial while keeping each face; equilibrium fractions.
+- Explore (2026-11-30): torsion curves for propane, 2-methylbutane, 2,3- and 2,2-dimethylbutane
+  are summed from the same four verified increments (propane's 14 kJ/mol barrier matches
+  OpenStax §3.7). Substituted chairs: 1,3-diaxial values (OpenStax Table 4.1) plus a 3.8 kJ/mol
+  gauche interaction for adjacent CH₃ groups (cis-1,2-dimethyl 11.4 kJ/mol in both chairs;
+  trans-1,2 3.8 vs 15.2 — OpenStax §4.8 adaptations at ncstate.pressbooks.pub and LibreTexts
+  4.08). Interactions without a textbook value (two axial groups 1,3 on one face; gauche
+  between non-methyl neighbors) are shown as "not counted", never guessed.

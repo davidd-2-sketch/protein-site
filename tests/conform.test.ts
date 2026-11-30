@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { axialPenalty, conformationName, fractionLower, KEY_POINTS, torsionEnergy } from '../src/conform/energy'
+import { axialPenalty, fractionLower } from '../src/conform/energy'
+import { barrier, conformationName, keyPoints, torsionEnergy } from '../src/conform/chains'
 import { isAxial, ringCarbons, slots, v3 } from '../src/conform/chair'
 
 describe('torsional energy', () => {
   it('passes through the textbook values', () => {
-    for (const c of ['ethane', 'butane'] as const) for (const k of KEY_POINTS[c]) expect(torsionEnergy(c, k.phi)).toBeCloseTo(k.e, 6)
+    for (const c of ['ethane', 'butane', 'propane', 'mebutane', 'dmb23', 'dmb22'] as const) {
+      const base = Math.min(...keyPoints(c).map((k) => k.e))
+      for (const k of keyPoints(c)) expect(torsionEnergy(c, k.phi), `${c} ${k.phi}`).toBeCloseTo(k.e - base, 6)
+    }
     expect(torsionEnergy('ethane', 0)).toBeCloseTo(12, 6)
     expect(torsionEnergy('butane', 0)).toBeCloseTo(19, 6)
     expect(torsionEnergy('butane', 120)).toBeCloseTo(16, 6)
@@ -24,6 +28,14 @@ describe('torsional energy', () => {
     expect(torsionEnergy('butane', 60)).toBeLessThan(torsionEnergy('butane', 40))
     expect(torsionEnergy('butane', 60)).toBeLessThan(torsionEnergy('butane', 90))
   })
+  it('other chains: textbook barriers from the same increments', () => {
+    expect(barrier('propane')).toBeCloseTo(14, 6) // 2 × H↔H + H↔CH₃ (OpenStax §3.7)
+    expect(barrier('ethane')).toBeCloseTo(12, 6)
+    // 2,2-dimethylbutane: every staggered form has two CH₃↔CH₃ gauche; eclipsed adds 2 × 11 + 6.0 − …
+    const k = keyPoints('dmb22')
+    expect(new Set(k.filter((x) => x.phi % 120 !== 0).map((x) => x.e)).size).toBe(1) // all staggered equal
+  })
+
   it('names conformations', () => {
     expect(conformationName('butane', 180)).toBe('Anti')
     expect(conformationName('butane', 300)).toBe('Gauche')
@@ -75,7 +87,8 @@ describe('substituents', () => {
   })
 })
 
-import { chainModel, chainPositions, chainRef, ringPositions, ringTopology } from '../src/conform/ConformScene'
+import { ringPositions, ringTopology } from '../src/conform/ConformScene'
+import { chainModel, chainPositions, chainRef } from '../src/conform/chains'
 
 describe('3D models', () => {
   const dihedral = (p: number[][], a: number, b: number, c: number, d: number) => {
@@ -91,8 +104,8 @@ describe('3D models', () => {
   it('turning butane’s bond sets the CH₃–C–C–CH₃ dihedral and keeps bond lengths', () => {
     const m = chainModel('butane')
     for (const phi of [0, 60, 120, 180, -60]) {
-      const p = chainPositions('butane', m, phi)
-      const d = dihedral(p, ...chainRef('butane', m))
+      const p = chainPositions('butane', phi)
+      const d = dihedral(p, ...chainRef('butane'))
       expect(Math.abs(((d - phi + 540) % 360) - 180)).toBeLessThan(0.01)
       for (const [a, b] of m.bonds) expect(Math.hypot(...v3.sub(p[a], p[b]))).toBeCloseTo(Math.hypot(...v3.sub(m.atoms[a].pos, m.atoms[b].pos)), 6)
     }
@@ -108,5 +121,39 @@ describe('3D models', () => {
     }
     expect(minGap(180)).toBeGreaterThan(1.5) // equatorial tBu
     expect(minGap(0)).toBeLessThan(minGap(180)) // axial is more crowded
+  })
+})
+
+import { chairBalance, chairReport } from '../src/conform/ringEnergy'
+
+describe('substituted chairs (OpenStax §4.7–4.8 values)', () => {
+  const me = (at: number, face: 'up' | 'down') => ({ at, face, group: 'CH3' as const })
+  it('methylcyclohexane: 7.6 kJ/mol, ~95% equatorial', () => {
+    const r = chairBalance([me(0, 'up')])
+    expect(r.dE).toBeCloseTo(7.6, 6)
+    expect(r.fraction).toBeGreaterThan(0.94)
+  })
+  it('cis-1,2-dimethyl: both chairs 11.4 kJ/mol (equal)', () => {
+    const subs = [me(0, 'up'), me(1, 'up')]
+    expect(chairReport(subs, false).strain).toBeCloseTo(11.4, 6)
+    expect(chairReport(subs, true).strain).toBeCloseTo(11.4, 6)
+    expect(chairBalance(subs).better).toBe('equal')
+  })
+  it('trans-1,2-dimethyl: diequatorial 3.8 vs diaxial 15.2', () => {
+    const subs = [me(0, 'up'), me(1, 'down')]
+    const s = [chairReport(subs, false).strain, chairReport(subs, true).strain].sort((x, y) => x - y)
+    expect(s[0]).toBeCloseTo(3.8, 6)
+    expect(s[1]).toBeCloseTo(15.2, 6)
+  })
+  it('trans-1,4 and cis-1,3 can be diequatorial; cis-1,4 and trans-1,3 are always one axial', () => {
+    const ee = (subs: ReturnType<typeof me>[]) => [false, true].some((f) => chairReport(subs, f).positions.every((p) => p === 'equatorial'))
+    expect(ee([me(0, 'up'), me(3, 'down')])).toBe(true) // trans-1,4
+    expect(ee([me(0, 'up'), me(2, 'up')])).toBe(true) // cis-1,3
+    expect(ee([me(0, 'up'), me(3, 'up')])).toBe(false) // cis-1,4
+    expect(ee([me(0, 'up'), me(2, 'down')])).toBe(false) // trans-1,3
+  })
+  it('flags what it cannot count', () => {
+    expect(chairBalance([me(0, 'up'), me(2, 'up')]).approximate).toBe(true) // cis-1,3 diaxial clash
+    expect(chairReport([{ at: 0, face: 'up', group: 'OH' }, me(1, 'down')], true).extra.length + chairReport([{ at: 0, face: 'up', group: 'OH' }, me(1, 'down')], false).extra.length).toBeGreaterThan(0)
   })
 })

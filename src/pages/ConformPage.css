@@ -102,3 +102,130 @@
     --control-space: 112px;
   }
 }
+
+/* ---------- Explore panel ---------- */
+.conf-kind {
+  align-self: stretch;
+}
+
+.conf-kind .segmented-btn {
+  flex: 1;
+}
+
+.conf-title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-heading);
+  line-height: var(--lh-tight);
+}
+
+.conf-facts {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.conf-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+}
+
+.conf-facts dt {
+  color: var(--text-dim);
+}
+
+.conf-facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.conf-group {
+  display: grid;
+  gap: 6px;
+}
+
+.conf-group-name {
+  color: var(--text-faint);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-medium);
+}
+
+.conf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.conf-note {
+  color: var(--text-dim);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+}
+
+.conf-chairs {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.conf-chair {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  transition:
+    border-color var(--medium) var(--ease),
+    background var(--medium) var(--ease);
+}
+
+.conf-chair.is-now {
+  border-color: var(--line-accent);
+  background: rgba(111, 227, 255, 0.04);
+}
+
+.conf-chair-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+
+.conf-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.conf-tag.is-win {
+  border-color: rgba(88, 224, 179, 0.45);
+  color: var(--signal-ok);
+}
+
+.conf-chair-pos,
+.conf-chair-strain,
+.conf-chair-extra {
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 13.5px;
+}
+
+.conf-chair-parts {
+  color: var(--text-faint);
+}
+
+.conf-chair-extra {
+  color: #ffd27a;
+}

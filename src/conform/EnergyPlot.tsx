@@ -2,7 +2,7 @@
   EnergyPlot.tsx — energy vs dihedral angle for ethane or butane, with a dot at the current angle.
   The textbook values are marked; the curve between them is schematic (see energy.ts).
 */
-import { KEY_POINTS, torsionEnergy, type Chain } from './energy'
+import { keyPoints, torsionEnergy, type Chain } from './chains'
 import './ConformDrawings.css'
 
 const W = 300
@@ -15,10 +15,8 @@ export default function EnergyPlot({ chain, phi }: { chain: Chain; phi: number }
   const y = (e: number) => H - PAD.b - (e / EMAX) * (H - PAD.t - PAD.b)
   const pts = Array.from({ length: 121 }, (_, i) => i * 3).map((p) => `${x(p).toFixed(1)},${y(torsionEnergy(chain, p)).toFixed(1)}`)
   const e = torsionEnergy(chain, phi)
-  // Each key point, repeated around the circle (e.g. butane's gauche at 60° and 300°).
-  const marks = KEY_POINTS[chain].flatMap((k) => (chain === 'ethane' ? [0, 120, 240, 360].map((s) => ({ ...k, phi: k.phi === 0 ? s : (s + 60) % 360 })) : [k, { ...k, phi: 360 - k.phi }]))
-  const seen = new Set<number>()
-  const uniq = marks.filter((m) => m.phi <= 360 && !seen.has(m.phi) && seen.add(m.phi))
+  const base = Math.min(...keyPoints(chain).map((k) => k.e))
+  const uniq = [...keyPoints(chain), { ...keyPoints(chain)[0], phi: 360 }].map((k) => ({ ...k, e: k.e - base }))
   return (
     <figure className="energy-plot">
       <figcaption className="conf-card-title">
@@ -45,7 +43,7 @@ export default function EnergyPlot({ chain, phi }: { chain: Chain; phi: number }
         <line className="ep-now-line" x1={x(phi)} x2={x(phi)} y1={PAD.t} y2={H - PAD.b} />
         <circle className="ep-now" cx={x(phi)} cy={y(e)} r={5} />
       </svg>
-      <p className="conf-key">Dihedral angle {chain === 'butane' ? 'CH₃–C–C–CH₃' : 'H–C–C–H'} · schematic curve through textbook values</p>
+      <p className="conf-key">Turn angle · schematic curve through textbook values</p>
     </figure>
   )
 }
