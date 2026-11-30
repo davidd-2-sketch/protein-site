@@ -103,3 +103,39 @@ export function descriptor(m: SMolecule, center: number): 'R' | 'S' | null {
 export function stereocenters(m: SMolecule): number[] {
   return m.atoms.map((_, i) => i).filter((i) => m.atoms[i].el !== 'H' && priorities(m, i) !== null)
 }
+
+/**
+ * Which atoms are equivalent by connectivity alone (ignoring 3D): atoms with the same class
+ * number "look the same" from every direction, like C2 and C3 of tartaric acid.
+ * A simple iterative refinement (Morgan-style), enough for small molecules.
+ */
+export function constitutionClasses(m: SMolecule): number[] {
+  let cls = m.atoms.map((a) => atomicNumber(a.el))
+  for (let round = 0; round < m.atoms.length; round++) {
+    const sig = m.atoms.map((_, i) =>
+      [cls[i], ...neighborsOf(m, i).map((k) => `${cls[k]}:${m.bonds.find((b) => (b[0] === i && b[1] === k) || (b[1] === i && b[0] === k))![2]}`).sort()].join(','),
+    )
+    const ids = [...new Set(sig)].sort()
+    const next = sig.map((s) => ids.indexOf(s))
+    if (new Set(next).size === new Set(cls).size) return next
+    cls = next
+  }
+  return cls
+}
+
+/**
+ * Is the molecule chiral? It is achiral if it has no stereocenter, or if its mirror image has
+ * the same R/S labels on equivalent centers (a meso compound, like (2R,3S)-tartaric acid).
+ */
+export function isChiral(m: SMolecule): boolean {
+  const centers = stereocenters(m)
+  if (!centers.length) return false
+  const mirror: SMolecule = { atoms: m.atoms.map((a) => ({ el: a.el, pos: [-a.pos[0], a.pos[1], a.pos[2]] })), bonds: m.bonds }
+  const cls = constitutionClasses(m)
+  const byClass = (mol: SMolecule) => {
+    const map = new Map<number, string[]>()
+    for (const c of centers) map.set(cls[c], [...(map.get(cls[c]) ?? []), descriptor(mol, c)!])
+    return [...map.entries()].map(([k, v]) => `${k}:${v.sort().join('')}`).sort().join('|')
+  }
+  return byClass(m) !== byClass(mirror)
+}

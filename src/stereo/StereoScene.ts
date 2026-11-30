@@ -49,12 +49,19 @@ export interface StereoView {
   plane?: boolean
   /** A second molecule, shown beside the first (same orientation). */
   compare?: SMolecule | null
+  /**
+   * Explore: the molecule only turns when this key changes (so swapping groups doesn't
+   * spin it around). Leave out to turn on every change (lessons).
+   */
+  orientKey?: string
+  /** Atoms to ring (e.g. the groups picked for a swap). */
+  picked?: number[]
 }
 
 export interface StereoLabel {
   key: string
   text: string
-  kind: 'priority' | 'element' | 'rs' | 'mismatch' | 'caption'
+  kind: 'priority' | 'element' | 'rs' | 'mismatch' | 'caption' | 'picked'
   pos: THREE.Vector3
   /** Priority 1–4 (for styling). */
   rank?: number
@@ -230,6 +237,7 @@ export class StereoScene {
   private radius = 3
   private alignQ = new THREE.Quaternion()
   private compareQ = new THREE.Quaternion()
+  private orientKey: string | undefined
   private swapPair: [number, number] | null = null
   private eclipseSpec: [number, number, number, number] | null = null
   private eclipseAngle = 0
@@ -317,17 +325,20 @@ export class StereoScene {
     this.centerAtom = center
     this.centers = stereocenters(v.model)
 
-    // Orientation of the main molecule.
-    this.qFrom.copy(this.root.quaternion)
-    this.qTo.copy(this.orientation(v, center))
-    this.qT.set(0, true)
-    this.qT.set(1, instant)
-    if (instant) this.root.quaternion.copy(this.qTo)
-
-    // Camera back to looking straight on, so "away from you" really is away.
-    this.camFrom.copy(this.stage.camera.position).normalize()
-    // With a mirror beside it, look from slightly to the side so the glass reads as a pane.
-    this.camTo.set(v.mirror === 'beside' ? 0.22 : 0, v.mirror === 'beside' ? 0.08 : 0, 1).normalize()
+    // Orientation of the main molecule (kept as is when the explore key hasn't changed).
+    const keepPose = !newModel && v.orientKey !== undefined && v.orientKey === this.orientKey
+    this.orientKey = v.orientKey
+    if (!keepPose) {
+      this.qFrom.copy(this.root.quaternion)
+      this.qTo.copy(this.orientation(v, center))
+      this.qT.set(0, true)
+      this.qT.set(1, instant)
+      if (instant) this.root.quaternion.copy(this.qTo)
+      // Camera back to looking straight on, so "away from you" really is away.
+      this.camFrom.copy(this.stage.camera.position).normalize()
+      // With a mirror beside it, look from slightly to the side so the glass reads as a pane.
+      this.camTo.set(v.mirror === 'beside' ? 0.22 : 0, v.mirror === 'beside' ? 0.08 : 0, 1).normalize()
+    }
 
     // Swap / eclipse targets.
     const swapSame = this.swapPair && v.swap && this.swapPair[0] === v.swap[0] && this.swapPair[1] === v.swap[1]
@@ -356,8 +367,9 @@ export class StereoScene {
     const r = this.modelRadius(v.model, center)
     this.radius = r
     const wide = (m === 'beside' || v.compare) && m !== 'overlay'
-    this.shift.set(wide ? -(r + 0.55) : 0, instant)
-    this.frame(wide ? r * 2.1 + 0.9 : r + 0.5, instant)
+    // (r reaches the farthest hydrogen, so the molecules can sit a little closer than 2r.)
+    this.shift.set(wide ? -(r * 0.85 + 0.35) : 0, instant)
+    this.frame(wide ? r * 1.75 + 0.45 : r + 0.5, instant)
     this.rebuildArrow()
     this.update()
     this.stage.requestRender()
@@ -680,6 +692,7 @@ export class StereoScene {
         const rs = descriptor(v.compare, a)
         if (rs) out.push({ key: `crs${a}`, text: rs, kind: 'rs', pos: this.other.atoms[a].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.42, 0.3)) })
       }
+    for (const i of v.picked ?? []) out.push({ key: `pk${i}`, text: '', kind: 'picked', pos: world(this.pos[i]) })
     // After sliding the mirror image on top: mark the groups that don't line up.
     if (v.mirror === 'overlay' && this.overlayK.value > 0.98 && this.copy) {
       // A group matches if the mirror image has the same element in the same place (equal
@@ -705,6 +718,30 @@ export class StereoScene {
     })
   }
 
+  /**
+   * Make a finished swap permanent: the swapped positions become the molecule. Returns the new
+   * model (pass it back in setView; it won't rebuild or turn the molecule). null if no swap is done.
+   */
+  bakeSwap(): SMolecule | null {
+    if (!this.view || !this.swapPair || this.swapK.value < 1) return null
+    const m = this.currentModel()!
+    this.base = this.pos.map((p) => p.clone())
+    this.swapPair = null
+    this.swapK.set(0, true)
+    this.view = { ...this.view, model: m, swap: null }
+    this.centers = stereocenters(m)
+    if (this.copy) this.copyRoot.remove(this.copy.group)
+    this.copy = this.build({ atoms: m.atoms.map((a) => ({ el: a.el, pos: [-a.pos[0], a.pos[1], a.pos[2]] as Vec3 })), bonds: m.bonds })
+    this.copyRoot.add(this.copy.group)
+    this.update()
+    return m
+  }
+
+  /** True while a swap animation is still running. */
+  get swapping() {
+    return !!this.swapPair && this.swapK.value < 1
+  }
+
   /** The main molecule's atom under a screen point (CSS pixels in the canvas), or null. */
   pick(x: number, y: number): number | null {
     if (!this.main) return null
@@ -717,7 +754,7 @@ export class StereoScene {
   }
 
   resetView() {
-    this.stage.lookFrom(new THREE.Vector3(0, 0, 1), this.view?.mirror === 'beside' || this.view?.compare ? this.radius * 2.1 + 0.9 : this.radius + 0.5)
+    this.stage.lookFrom(new THREE.Vector3(0, 0, 1), this.view?.mirror === 'beside' || this.view?.compare ? this.radius * 1.75 + 0.45 : this.radius + 0.5)
   }
 
   dispose() {

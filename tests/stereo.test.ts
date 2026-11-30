@@ -89,3 +89,45 @@ describe('Fischer projections', () => {
     expect(groupName(get('butanol-r').model, 2, 1)).toBe('CH₂CH₃')
   })
 })
+
+import { isChiral } from '../src/stereo/cip'
+
+describe('chiral or not', () => {
+  const get = (id: string) => STEREO.find((s) => s.id === id)!.model
+  it('finds meso-tartaric acid and 2-propanol achiral, everything else chiral', () => {
+    for (const s of STEREO) expect(isChiral(s.model), s.id).toBe(!['meso-tartaric', 'propanol'].includes(s.id))
+  })
+  it('threonine is chiral even though its labels are one R and one S (different centers)', () => {
+    expect(isChiral(get('l-threonine'))).toBe(true)
+  })
+})
+
+describe('swapping groups (Explore)', () => {
+  const swapAt = (m: import('../src/stereo/smiles').SMolecule, a: number, b: number) => ({
+    ...m,
+    atoms: m.atoms.map((x, i) => (i === a ? { ...x, pos: m.atoms[b].pos } : i === b ? { ...x, pos: m.atoms[a].pos } : x)),
+  })
+  it('one swap at one center of (R,R)-tartaric acid gives the meso form', () => {
+    const rr = STEREO.find((s) => s.id === 'l-tartaric')!.model
+    const hOnC2 = neighborsOf(rr, 0).find((k) => rr.atoms[k].el === 'H')!
+    const swapped = swapAt(rr, 9, hOnC2)
+    expect(descriptor(swapped, 0)).toBe('S')
+    expect(descriptor(swapped, 1)).toBe('R')
+    expect(isChiral(swapped)).toBe(false)
+  })
+  it('one swap turns L-alanine into the R configuration (D-alanine)', () => {
+    const l = STEREO.find((s) => s.id === 'l-alanine')!.model
+    const h = neighborsOf(l, 1).find((k) => l.atoms[k].el === 'H')!
+    expect(descriptor(swapAt(l, 5, h), 1)).toBe('R')
+  })
+})
+
+describe('group names for branch carbons', () => {
+  it('names the other half of tartaric acid and threonine', () => {
+    const tart = STEREO.find((s) => s.id === 'l-tartaric')!.model
+    const thr = STEREO.find((s) => s.id === 'l-threonine')!.model
+    expect(groupName(tart, 0, 1)).toBe('CH(OH)COOH')
+    expect(groupName(thr, 2, 1)).toBe('CH(OH)CH₃')
+    expect(groupName(thr, 1, 2)).toBe('CH(NH₂)COOH')
+  })
+})

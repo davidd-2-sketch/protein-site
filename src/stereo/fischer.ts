@@ -10,7 +10,7 @@ import { neighborsOf } from './cip'
 import { triple, vec, type SMolecule } from './smiles'
 
 /** A short condensed name for the group attached to `center` through atom `n` (e.g. OH, CH₃, COOH). */
-export function groupName(m: SMolecule, center: number, n: number): string {
+export function groupName(m: SMolecule, center: number, n: number, depth = 0): string {
   const el = m.atoms[n].el
   const nb = neighborsOf(m, n).filter((k) => k !== center)
   const count = (e: string) => nb.filter((k) => m.atoms[k].el === e).length
@@ -28,9 +28,13 @@ export function groupName(m: SMolecule, center: number, n: number): string {
   if (oh.length && !carbons.length) return `C${H}OH`
   if (!oh.length && !carbons.length) return `C${H}`
   if (carbons.length === 1 && !oh.length && hs === 2) {
-    const next = groupName(m, n, carbons[0])
+    const next = groupName(m, n, carbons[0], depth + 1)
     if (next === 'CH₃') return 'CH₂CH₃'
   }
+  // A branch carbon, e.g. CH(OH)COOH or CH(NH₂)COOH: its H, its O/N groups in brackets, then the rest.
+  const hetero = nb.filter((k) => ['O', 'N'].includes(m.atoms[k].el) && order(k) === 1)
+  if (depth < 1 && carbons.length === 1 && hetero.length + hs + carbons.length === 3)
+    return `C${H}${hetero.map((k) => `(${groupName(m, n, k, depth + 1)})`).join('')}${groupName(m, n, carbons[0], depth + 1)}`
   return `C${H}…`
 }
 
