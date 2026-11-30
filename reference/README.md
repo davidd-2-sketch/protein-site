@@ -194,3 +194,7 @@ Verified 2026-11-30:
 - Decision rules for later parts: OpenStax/LibreTexts §11.12 (summary of reactivity).
 - Animations: E2 starts exactly anti-periplanar and ends as planar trans-2-butene; E1's leaving
   H lines up with the empty p orbital; no atom clashes along either path (tests/elimination.test.ts).
+- "Which mechanism?" guide (`src/reactions/decide.ts`): rules from OpenStax §11.12 / LibreTexts
+  "A Summary of Reactivity", cross-checked with the Rose-Hulman SN1/SN2/E1/E2 table and Lumen
+  (SUNY Potsdam) §8.6. Weak nucleophiles on methyl/1° give only a very slow SN2 (sources agree).
+  The guide gives a main pathway and the usual competitor, never percentages.

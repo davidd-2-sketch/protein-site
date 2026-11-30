@@ -40,6 +40,8 @@ export interface StereoView {
   compareSeed?: number
   /** Hide the glow on the focused stereocenter (e.g. "how many stereocenters?" cards). */
   hideHalo?: boolean
+  /** Glow on the focused atom even if it isn't a stereocenter (e.g. the carbon holding Br). */
+  forceHalo?: boolean
   /** For orient 'fischer': the chain neighbors of the center, [up, down]. */
   fischerAxis?: [number, number]
   /** Show the 1 → 2 → 3 arrow around the focused center. */
@@ -549,7 +551,7 @@ export class StereoScene {
 
     // Halo on the focused stereocenter.
     const isCenter = this.centers.includes(this.centerAtom)
-    this.halo.visible = isCenter && !v.hideHalo
+    this.halo.visible = (isCenter || !!v.forceHalo) && !v.hideHalo
     this.halo.position.copy(this.pos[this.centerAtom]).sub(c)
     this.halo.scale.setScalar(radiusOf(v.model.atoms[this.centerAtom].el) + 0.16)
 
