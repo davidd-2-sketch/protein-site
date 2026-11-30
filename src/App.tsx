@@ -11,7 +11,7 @@ import TopBar from './components/TopBar'
 import LoadingScreen from './components/LoadingScreen'
 import HomePage from './pages/HomePage'
 import { installClickSounds } from './sound/sound'
-import { loadAboutPage, loadLewisPage, loadMoPage, loadStereoPage, loadEnzymesPage, loadPolarityPage, loadPracticePage, loadTrendsPage } from './pages/loaders'
+import { loadAboutPage, loadLewisPage, loadMoPage, loadStereoPage, loadConformPage, loadEnzymesPage, loadPolarityPage, loadPracticePage, loadTrendsPage } from './pages/loaders'
 import { installLinkPrefetch, loadOrbitalsPage, loadProteinPage, loadReactionPage, loadVseprPage, prefetchWhenIdle } from './pages/loaders'
 
 /*
@@ -31,6 +31,7 @@ const AboutPage = lazy(loadAboutPage)
 const LewisPage = lazy(loadLewisPage)
 const MoPage = lazy(loadMoPage)
 const StereoPage = lazy(loadStereoPage)
+const ConformPage = lazy(loadConformPage)
 
 export default function App() {
   const location = useLocation()
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/lewis" element={<LewisPage />} />
             <Route path="/mo" element={<MoPage />} />
             <Route path="/stereo" element={<StereoPage />} />
+            <Route path="/conformations" element={<ConformPage />} />
             {/* The old Progress page is gone; its address sends people home instead of to an error. */}
             <Route path="/progress" element={<Navigate to="/" replace />} />
             {/* Any unknown URL falls back to the home page. */}

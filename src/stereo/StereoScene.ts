@@ -74,7 +74,7 @@ export interface StereoLabel {
 }
 
 /* ------------------------------------------------------------------ one molecule's meshes */
-class MolMeshes {
+export class MolMeshes {
   group = new THREE.Group()
   atoms: THREE.Mesh[] = []
   bonds: { mesh: THREE.Mesh; a: number; b: number; offset: number; order: number }[] = []
@@ -133,7 +133,7 @@ class MolMeshes {
 
 /* ------------------------------------------------------------------ helpers */
 /** Rotation taking the frame (u, v) onto the frame (u2, v2): u → u2 exactly, v as close as possible. */
-function frameRotation(u: THREE.Vector3, v: THREE.Vector3, u2: THREE.Vector3, v2: THREE.Vector3) {
+export function frameRotation(u: THREE.Vector3, v: THREE.Vector3, u2: THREE.Vector3, v2: THREE.Vector3) {
   const basis = (a: THREE.Vector3, b: THREE.Vector3) => {
     const e1 = a.clone().normalize()
     const e2 = b.clone().sub(e1.clone().multiplyScalar(b.dot(e1))).normalize()

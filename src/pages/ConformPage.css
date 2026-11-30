@@ -1,0 +1,104 @@
+/* ConformPage.css — the Newman / energy cards and the dial. */
+.conf-cards {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  top: 64px;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: end;
+  animation: fade-up 260ms var(--ease) both;
+}
+
+.conform-page .topic-control > .conf-dial {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 12px;
+  min-width: min(440px, calc(100vw - 32px));
+}
+
+.conf-dial-row {
+  display: grid;
+  gap: 4px;
+}
+
+.conf-dial-label {
+  color: var(--text-dim);
+  font-size: var(--fs-small);
+}
+
+.conf-dial-name {
+  color: #ffd27a;
+}
+
+.conf-dial input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.conf-snaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.conf-snaps .btn-sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.conform-page .topic-control > .conf-flip {
+  padding: 4px;
+}
+
+.conform-page.has-conf-control {
+  --control-space: 120px;
+}
+
+/* With the cards showing, the model gets the space to their left, so nothing overlaps. */
+@media (min-width: 900px) {
+  .conf-canvas.has-cards {
+    right: 330px;
+  }
+}
+
+/* Phones: the cards stack in a narrow column on the left; the model takes the right. */
+@media (max-width: 899px) {
+  .conf-cards {
+    top: 44px;
+    left: 6px;
+    right: auto;
+    gap: 6px;
+    justify-items: start;
+  }
+  .conf-cards .newman,
+  .conf-cards .energy-plot {
+    padding: 6px 8px;
+  }
+  .conf-cards .newman svg {
+    width: 120px;
+    height: 120px;
+  }
+  .conf-cards .energy-plot svg {
+    width: 150px;
+  }
+  .conf-cards .conf-key {
+    display: none;
+  }
+  .conf-cards .conf-card-title {
+    max-width: 150px;
+    font-size: 10px;
+  }
+  .conf-canvas.has-cards {
+    left: 42%;
+  }
+  /* With the dial showing, its label already gives the energy. */
+  .has-conf-control .conf-cards .energy-plot {
+    display: none;
+  }
+  .conform-page.has-conf-control {
+    --control-space: 112px;
+  }
+}

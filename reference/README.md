@@ -133,3 +133,19 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
   right, left, right, right; glucose/mannose are C2 epimers and glucose/galactose C4 epimers.
 - Optical-activity practice cards use made-up rotation values for "a chiral compound", and
   say so; no real compound's [α] is invented.
+
+## Conformations (`src/conform/energy.ts`, `src/conform/chair.ts`)
+
+- **Strain increments** (kJ/mol) as tabulated in McMurry, *Organic Chemistry* (Ch. 3–4):
+  eclipsed H↔H 4.0, H↔CH₃ 6.0, CH₃↔CH₃ 11; gauche CH₃↔CH₃ 3.8. They sum to ethane's barrier
+  (12), butane's eclipsed (16) and fully eclipsed (19) conformations.
+- **1,3-diaxial strain per H↔X** (McMurry): CH₃ 3.8, CH₂CH₃ 4.0, CH(CH₃)₂ 4.6, C(CH₃)₃ 11.4,
+  OH 2.1, Cl 1.0, Br 1.0. Axial methyl = 7.6 kJ/mol (≈95:5 equatorial at 25 °C);
+  axial tert-butyl = 22.8 kJ/mol (>99.9% equatorial).
+- Ring-flip intermediates quoted in the lessons: half-chair ≈ 45 kJ/mol, twist-boat ≈ 23 kJ/mol
+  above the chair (standard textbook values).
+- The energy curve between textbook points is a schematic cosine series; the ring-flip path
+  uses Cremer–Pople puckering coordinates (Q = 0.63 Å) and is illustrative, not computed.
+- Checked in tests/conform.test.ts: the curve passes through the textbook values; the chair
+  has C–C ≈ 1.53 Å and C–C–C ≈ 111°; axial bonds are parallel to the ring axis; a flip swaps
+  axial/equatorial while keeping each face; equilibrium fractions.

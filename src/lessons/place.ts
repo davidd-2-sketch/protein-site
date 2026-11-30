@@ -15,6 +15,7 @@ export const MODULES = {
   lewis: { path: '/lewis', name: 'Lewis structures' },
   mo: { path: '/mo', name: 'MO theory' },
   stereo: { path: '/stereo', name: 'Stereochemistry' },
+  conform: { path: '/conformations', name: 'Conformations' },
 } as const
 export type ModuleKey = keyof typeof MODULES
 
