@@ -26,6 +26,7 @@ import EnergyPlot from '../conform/EnergyPlot'
 import { CONFORM_LESSONS, type ConformLessonView } from '../conform/lessons'
 import NewmanDrawing, { type NewmanGroup } from '../conform/NewmanDrawing'
 import { groupName } from '../stereo/fischer'
+import { elementKey } from '../three/elementKey'
 import './ConformPage.css'
 
 const COVER: ConformLessonView = { scene: { kind: 'ring', subs: [{ at: 0, face: 'up', group: 'CH3' }], flipped: true } }
@@ -197,6 +198,7 @@ export default function ConformPage() {
             <p className="lesson-kicker">Looking down {CHAINS[ex.chain].bond}</p>
             <h1 className="conf-title">{CHAINS[ex.chain].name}</h1>
           </header>
+          <p className="conf-intro">Turn the dial to spin the back carbon. Watch the energy: lower means the molecule is more comfortable.</p>
           <dl className="conf-facts">
             <div>
               <dt>Now</dt>
@@ -205,7 +207,7 @@ export default function ConformPage() {
               </dd>
             </div>
             <div>
-              <dt>Barrier to rotation</dt>
+              <dt>Energy to spin all the way around</dt>
               <dd className="conf-num">{barrier(ex.chain).toFixed(1)} kJ/mol</dd>
             </div>
           </dl>
@@ -219,10 +221,13 @@ export default function ConformPage() {
               ))}
             </div>
           </div>
-          <p className="conf-note">
-            Energies add up textbook strain values: eclipsed H↔H 4.0, H↔CH₃ 6.0, CH₃↔CH₃ 11, gauche CH₃↔CH₃ 3.8 kJ/mol (any carbon group counts as CH₃). Zero is the
-            most stable conformation.
-          </p>
+          <details className="more-details">
+            <summary>How these numbers are made</summary>
+            <p>
+              Each energy adds up textbook strain values: eclipsed H↔H 4.0, H↔CH₃ 6.0, CH₃↔CH₃ 11, and gauche CH₃↔CH₃ 3.8 kJ/mol (any carbon group counts as CH₃).
+              Zero is the most stable conformation. Source: OpenStax Organic Chemistry, §3.6–3.7.
+            </p>
+          </details>
         </>
       ) : (
         <>
@@ -230,6 +235,7 @@ export default function ConformPage() {
             <p className="lesson-kicker">Build a cyclohexane</p>
             <h1 className="conf-title">{ringName(exSubs)}</h1>
           </header>
+          <p className="conf-intro">Pick groups to put on the ring, then flip it. Big groups are happiest equatorial (pointing outward), where they don’t bump into anything.</p>
           <div className="conf-group">
             <p className="conf-group-name">Group on C1</p>
             <div className="conf-chips" role="radiogroup" aria-label="Group on C1">
@@ -288,15 +294,16 @@ export default function ConformPage() {
                     </p>
                     <p className="conf-chair-pos">{exSubs.map((s, i) => `${groupLabel(s.group)} ${r.positions[i]}`).join(' · ')}</p>
                     <p className="conf-chair-strain">
-                      <span className="conf-num">
-                        {r.extra.length ? '≥ ' : ''}
+                      Strain: <span className="conf-num">
+                        {r.extra.length ? 'at least ' : ''}
                         {r.strain.toFixed(1)} kJ/mol
                       </span>
-                      {r.parts.length > 0 && <span className="conf-chair-parts"> ({r.parts.join(' + ')})</span>}
+                      {r.strain === 0 && !r.extra.length && ' (nothing crowded)'}
                     </p>
+                    {r.parts.length > 0 && <p className="conf-chair-parts">Why: {r.parts.join(' + ')}</p>}
                     {r.extra.map((x) => (
                       <p key={x} className="conf-chair-extra">
-                        Plus: {x}.
+                        Also: {x}.
                       </p>
                     ))}
                   </div>
@@ -309,10 +316,16 @@ export default function ConformPage() {
               </p>
             </div>
           )}
-          <p className="conf-note">
-            1,3-diaxial values per H (kJ/mol): {Object.entries(DIAXIAL).map(([g, d]) => `${groupLabel(g)} ${d.perH}`).join(', ')}. An axial group has two. Source: OpenStax
-            Organic Chemistry, Table 4.1.
-          </p>
+          <details className="more-details">
+            <summary>How these numbers are made</summary>
+            <p>
+              An axial group bumps the two axial H atoms on its side of the ring (two 1,3-diaxial interactions). Cost per H, in kJ/mol:{' '}
+              {Object.entries(DIAXIAL)
+                .map(([g, d]) => `${groupLabel(g)} ${d.perH}`)
+                .join(', ')}
+              . Two CH₃ groups on neighboring carbons that sit gauche add 3.8. Source: OpenStax Organic Chemistry, Tables 4.1 and §4.8. Percentages assume 25 °C.
+            </p>
+          </details>
         </>
       )}
     </section>
@@ -341,6 +354,8 @@ export default function ConformPage() {
   )
 
   const ringColored = view.kind === 'ring' && view.color
+  // Which elements are on screen (for the color key).
+  const modelElements = view.kind === 'chain' ? ['C', 'H'] : ['C', 'H', ...view.subs.map((s) => (s.group === 'OH' ? 'O' : s.group === 'Cl' ? 'Cl' : s.group === 'Br' ? 'Br' : 'C'))]
   const diaxial = view.kind === 'ring' && view.diaxial && view.subs.length > 0
 
   return (
@@ -356,14 +371,13 @@ export default function ConformPage() {
       }
       control={control}
       legend={
-        ringColored || diaxial ? (
-          <Legend
+        <Legend
             items={[
+              ...(ringColored ? [{ label: 'Carbon', color: '#8a93a3' }] : elementKey(modelElements)),
               ...(ringColored ? [{ label: 'H that started axial', color: '#6fe3ff' }, { label: 'H that started equatorial', color: '#ffd27a' }] : []),
               ...(diaxial ? [{ label: '1,3-diaxial contact', color: '#ff9db1' }] : []),
             ]}
           />
-        ) : undefined
       }
       peek={lessonPeek(inLessons ? L : { lesson: null, step: null, stepIndex: 0 }, 'Conformations', L.goTo)}
     >

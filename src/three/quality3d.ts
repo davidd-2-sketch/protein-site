@@ -59,6 +59,15 @@ export function glossy(opts: THREE.MeshPhysicalMaterialParameters): GlossyMateri
   return new THREE.MeshPhongMaterial({ ...(shared as THREE.MeshPhongMaterialParameters), shininess: 60, specular: new THREE.Color('#40465f') })
 }
 
+/**
+ * Soft, matte material for the Organic models: a gentle sheen instead of a hard white
+ * highlight, so busy molecules read calmly. (Fast profile: Phong with a dim, broad highlight.)
+ */
+export function matte(color: THREE.ColorRepresentation): GlossyMaterial {
+  if (!settings().fast) return new THREE.MeshPhysicalMaterial({ color, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55 })
+  return new THREE.MeshPhongMaterial({ color, shininess: 22, specular: new THREE.Color('#2a2e44') })
+}
+
 /** A unit sphere with the profile's level of detail. */
 export function sphereGeometry(radius = 1, detail = 1) {
   const [w, h] = settings().sphere

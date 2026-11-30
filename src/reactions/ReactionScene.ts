@@ -15,12 +15,12 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { elementStyle } from '../three/elements'
 import { countFrame } from '../dev/frameCounter'
-import { addLighting, createRenderer, glossy, sphereGeometry, watchRenderer, type GlossyMaterial } from '../three/quality3d'
+import { addLighting, createRenderer, sphereGeometry, watchRenderer, type GlossyMaterial, matte } from '../three/quality3d'
 import type { Mechanism } from './mechanism'
 import { clamp01, SN2, type Vec } from './sn2Geometry'
 
-const ballRadius = (el: string) => 0.17 + 0.2 * elementStyle(el).covalentRadius
-const BOND_RADIUS = 0.09
+const ballRadius = (el: string) => 0.15 + 0.18 * elementStyle(el).covalentRadius
+const BOND_RADIUS = 0.075
 const DASHES = 7
 const ELECTRON = '#ffc94d'
 
@@ -194,7 +194,7 @@ export class ReactionScene {
   private materialFor(element: string) {
     let m = this.materials.get(element)
     if (!m) {
-      m = glossy({ color: elementStyle(element).color, roughness: 0.32, clearcoat: 0.55, clearcoatRoughness: 0.18 })
+      m = matte(elementStyle(element).color)
       this.materials.set(element, m)
     }
     return m

@@ -14,7 +14,7 @@
 */
 import * as THREE from 'three'
 import { Stage3D } from '../three/Stage3D'
-import { glossy, sphereGeometry, type GlossyMaterial } from '../three/quality3d'
+import { matte, sphereGeometry, type GlossyMaterial } from '../three/quality3d'
 import { elementStyle } from '../three/elements'
 import { MolMeshes, frameRotation } from '../stereo/StereoScene'
 import type { SMolecule, Vec3 } from '../stereo/smiles'
@@ -184,16 +184,16 @@ export class ConformScene {
     this.stage = new Stage3D(container, 'conform')
     this.stage.scene.add(this.root)
     this.root.add(this.lines)
-    this.bondMat = glossy({ color: '#c8cde6', roughness: 0.35, clearcoat: 0.4 })
-    this.axMat = glossy({ color: AX, roughness: 0.3, clearcoat: 0.6 })
-    this.eqMat = glossy({ color: EQ, roughness: 0.3, clearcoat: 0.6 })
+    this.bondMat = matte('#c3c8df')
+    this.axMat = matte(AX)
+    this.eqMat = matte(EQ)
     this.stage.onBeforeRender((dt) => this.tick(dt))
   }
 
   private mat(el: string) {
     let m = this.mats.get(el)
     if (!m) {
-      m = glossy({ color: elementStyle(el).color, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.18 })
+      m = matte(elementStyle(el).color)
       this.mats.set(el, m)
     }
     return m
@@ -290,13 +290,13 @@ export class ConformScene {
     const v = this.view
     if (v?.kind === 'chain' && v.sweep && this.phi.t >= 1) {
       // Keep turning slowly (30° per second).
-      this.phi.value += dt * 30
+      this.phi.value += dt * 22
       this.phi.from = this.phi.to = this.phi.value
       moving = true
     }
-    if (this.phi.step(dt, 1.1)) moving = true
-    if (this.theta.step(dt, 2.2)) moving = true
-    if (this.qT.step(dt, 0.9)) {
+    if (this.phi.step(dt, 1.5)) moving = true
+    if (this.theta.step(dt, 2.8)) moving = true
+    if (this.qT.step(dt, 1.2)) {
       this.root.quaternion.slerpQuaternions(this.qFrom, this.qTo, ease(this.qT.t))
       moving = true
     }

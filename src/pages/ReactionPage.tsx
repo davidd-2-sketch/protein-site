@@ -382,10 +382,13 @@ const ReactionPanel = memo(function ReactionPanel(props: {
 
       <DepthSwitch depth={depth} onDepth={onDepth} />
 
-      <p className="lesson-note">
-        Illustrative motion: starting and ending shapes use standard bond lengths and angles. The path between them
-        and the transition-state distances are approximate. The energy diagram shows the shape, not real values.
-      </p>
+      <details className="more-details">
+        <summary>About this animation</summary>
+        <p>
+          Illustrative motion: starting and ending shapes use standard bond lengths and angles. The path between them and the transition-state distances are
+          approximate. The energy diagram shows the shape, not real values.
+        </p>
+      </details>
     </section>
   )
 })
