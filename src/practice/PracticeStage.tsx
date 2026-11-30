@@ -28,6 +28,11 @@ import { checkStructure, electronsUsed, lewisById, skeleton, valenceTotal, type 
 import { sceneFor } from '../lewis/shape3d'
 import { arrowCount, checkFill, DIAGRAMS, diatomicById, emptyArrows, type Arrows } from '../mo/diatomics'
 import MoDiagram from '../mo/MoDiagram'
+import FischerDrawing from '../stereo/FischerDrawing'
+import { fischerOf, isomer, isomerName, libById } from '../stereo/library'
+import type { SMolecule } from '../stereo/smiles'
+import StereoLabels from '../stereo/StereoLabels'
+import { StereoScene } from '../stereo/StereoScene'
 import { REACTIONS } from '../reactions/reactions'
 import Icon from '../components/Icon'
 import type { Interaction, LewisCard, Visual } from './questions'
@@ -77,6 +82,8 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
           <EnergyChart showUncatalyzed showCatalyzed hints={false} />
         </div>
       )
+    case 'stereo':
+      return <StereoStage key={cardId} visual={visual} revealed={revealed} interaction={live ? interaction : undefined} onAttempt={onAttempt} />
     case 'enzyme3d':
       return (
         <Suspense fallback={<p className="practice-busy">Loading the enzyme…</p>}>
@@ -84,6 +91,78 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
         </Suspense>
       )
   }
+}
+
+/** A stereochemistry card: a molecule in 3D from a repeatable angle, or Fischer projections. */
+function StereoStage({ visual, revealed, interaction, onAttempt }: { visual: Extract<Visual, { kind: 'stereo' }>; revealed: boolean; interaction?: Interaction; onAttempt?: Attempt }) {
+  const e = libById(visual.mol)!
+  const model = isomer(e, visual.mask)
+  const other = visual.compare ? isomer(e, visual.compare.mask) : null
+  if (visual.fischer) {
+    const titles = visual.fischer === 'pair' ? ['Left', 'Right'] : ['Fischer projection']
+    const ms = visual.fischer === 'pair' && other ? [model, other] : [model]
+    return (
+      <div className="practice-canvas practice-flat practice-fischer">
+        {ms.map((m, i) => (
+          <FischerDrawing
+            key={i}
+            f={fischerOf(e, m)!}
+            mark={visual.fischerMark}
+            title={revealed ? `${titles[i]} · ${isomerName(e, i === 0 ? visual.mask : visual.compare!.mask)}` : titles[i]}
+          />
+        ))}
+      </div>
+    )
+  }
+  return <Stereo3D visual={visual} revealed={revealed} model={model} other={other} interaction={interaction} onAttempt={onAttempt} />
+}
+
+function Stereo3D({ visual, revealed, model, other, interaction, onAttempt }: { visual: Extract<Visual, { kind: 'stereo' }>; revealed: boolean; model: SMolecule; other: SMolecule | null; interaction?: Interaction; onAttempt?: Attempt }) {
+  const [host, scene] = useScene((el) => new StereoScene(el))
+  const away = revealed && visual.reveal === 'away'
+  useEffect(() => {
+    scene?.setView({
+      model,
+      center: visual.center,
+      orient: visual.view === 'toward' ? 'lowest-toward' : away ? 'lowest-away' : 'seeded',
+      seed: visual.seed,
+      arrow: visual.view === 'toward' || away,
+      hideHalo: visual.hideHalo,
+      mirror: visual.mirror ? 'beside' : null,
+      compare: other,
+      compareSeed: other ? (visual.compare?.seed ?? 0) : undefined,
+    })
+  }, [scene, model, other, visual, away])
+  const opts = useMemo(
+    () => ({
+      elements: true,
+      priorities: !!visual.priorities || (revealed && (!!visual.revealPriorities || visual.reveal === 'away')),
+      rs: revealed && (visual.reveal === 'away' || !!visual.revealCenters || !!other || visual.view === 'toward'),
+    }),
+    [visual, revealed, other],
+  )
+  // Click cards: a click (not a drag) on an atom is the answer.
+  const down = useRef<{ x: number; y: number } | null>(null)
+  const clicking = interaction?.kind === 'click-stereo' ? interaction : null
+  return (
+    <div
+      className={`practice-canvas ${clicking ? 'is-picking' : ''}`}
+      ref={host}
+      onPointerDown={(ev) => (down.current = { x: ev.clientX, y: ev.clientY })}
+      onPointerUp={(ev) => {
+        const d = down.current
+        down.current = null
+        if (!clicking || !scene || !d || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6) return
+        const r = host.current!.getBoundingClientRect()
+        const atom = scene.pick(ev.clientX - r.left, ev.clientY - r.top)
+        if (atom === null) return
+        const ok = clicking.correct.includes(atom)
+        onAttempt?.(ok, ok ? undefined : model.atoms[atom].el === 'C' ? 'That carbon doesn’t have four different groups.' : 'Stereocenters here are carbons.')
+      }}
+    >
+      {scene && <StereoLabels scene={scene} opts={opts} />}
+    </div>
+  )
 }
 
 /** Create a scene inside a <div> once, and dispose of it when the stage goes away. */

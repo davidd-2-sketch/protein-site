@@ -131,3 +131,19 @@ describe('group names for branch carbons', () => {
     expect(groupName(thr, 1, 2)).toBe('CH(NH₂)COOH')
   })
 })
+
+describe('condensed group names', () => {
+  it('writes common substituents the textbook way', () => {
+    const g = (smiles: string, center: number, n: number) => groupName(fromSmiles(smiles), center, n)
+    // L-valine CC(C)[C@@H](C(=O)O)N: Cα = 3, side chain carbon = 1
+    expect(g('CC(C)[C@@H](C(=O)O)N', 3, 1)).toBe('CH(CH₃)₂')
+    // L-methionine CSCC[C@@H](C(=O)O)N: Cα = 4, side chain = 3
+    expect(g('CSCC[C@@H](C(=O)O)N', 4, 3)).toBe('CH₂CH₂SCH₃')
+    // L-asparagine C([C@@H](C(=O)O)N)C(=O)N: Cα = 1, side chain = 0
+    expect(g('C([C@@H](C(=O)O)N)C(=O)N', 1, 0)).toBe('CH₂CONH₂')
+    // L-cysteine C([C@@H](C(=O)O)N)S
+    expect(g('C([C@@H](C(=O)O)N)S', 1, 0)).toBe('CH₂SH')
+    // L-isoleucine CC[C@H](C)[C@@H](C(=O)O)N: Cα = 4, side chain = 2
+    expect(g('CC[C@H](C)[C@@H](C(=O)O)N', 4, 2)).toBe('CH(CH₃)CH₂CH₃')
+  })
+})

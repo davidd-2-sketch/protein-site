@@ -470,3 +470,34 @@
     border-top: 1px solid var(--line);
   }
 }
+
+/* Stereochemistry: Fischer projections side by side, and clickable 3D models. */
+.practice-fischer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.practice-canvas.is-picking canvas {
+  cursor: pointer;
+}
+
+/* Phones: keep two Fischer projections side by side (smaller) instead of stacking them. */
+@media (max-width: 899px) {
+  .practice-fischer {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    padding: 0 8px;
+  }
+  .practice-fischer .fischer {
+    padding: var(--space-2);
+  }
+  .practice-fischer .fischer svg {
+    width: min(130px, 38vw);
+  }
+  .practice-fischer .fischer-key {
+    display: none;
+  }
+}

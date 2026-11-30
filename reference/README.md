@@ -116,3 +116,20 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
   L-threonine NH₂ left / OH right, meso-tartaric OH groups on one side).
 - **Signs of optical rotation** quoted in the lessons come from PubChem compound titles:
   (−)-2-butanol is R (CID 84682); (+)-glyceraldehyde is R (CID 79014).
+
+### Stereochemistry practice library (`src/stereo/library.ts`)
+
+- 46 molecules from PubChem (retrieved 2026-11-29): the open-chain amino acids (L forms; glycine),
+  open-chain sugars (D-glyceraldehyde, L-glyceraldehyde, D-erythrose/threose,
+  D-ribose/arabinose/xylose/lyxose, D-glucose/mannose/galactose, D-fructose, D-erythrulose),
+  Orgo 1 examples (2-butanol, 2-chloro/bromobutane, 2-butanamine, 3-methylhexane,
+  2-methylbutanoic acid, meso-2,3-dibromobutane, 2,3-butanediol (R,R and meso),
+  3-chloro-2-butanol, 2-propanol, tartaric acid) and metabolites (L-lactate, L-malate,
+  D-threo-isocitrate, (R)-3-hydroxybutyrate, (R)-mevalonate, D-glycerate). CIDs are in the file.
+- Other stereoisomers are made by flipping @/@@ marks; tests confirm one flip inverts exactly
+  one stereocenter, and that every molecule's R/S (with IUPAC locants) matches PubChem's name.
+- Textbook facts checked in tests/stereoLibrary.test.ts: all L amino acids are S except
+  cysteine (R); D sugars are D by the Fischer rule; D-glucose's Fischer OH pattern is
+  right, left, right, right; glucose/mannose are C2 epimers and glucose/galactose C4 epimers.
+- Optical-activity practice cards use made-up rotation values for "a chiral compound", and
+  say so; no real compound's [α] is invented.

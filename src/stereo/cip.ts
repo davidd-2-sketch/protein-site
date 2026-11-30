@@ -80,8 +80,24 @@ export function compareBranches(m: SMolecule, center: number, a: number, b: numb
   return 0
 }
 
+/*
+  Models never change once built (a swap makes a new model), so results are remembered per
+  model. That keeps labels cheap even though they are refreshed on every animation frame.
+*/
+const memo = new WeakMap<SMolecule, Map<string, unknown>>()
+function remember<T>(m: SMolecule, key: string, make: () => T): T {
+  let map = memo.get(m)
+  if (!map) memo.set(m, (map = new Map()))
+  if (!map.has(key)) map.set(key, make())
+  return map.get(key) as T
+}
+
 /** The four neighbors of `center`, highest priority first. null if two are tied (not a stereocenter). */
 export function priorities(m: SMolecule, center: number): number[] | null {
+  return remember(m, `p${center}`, () => computePriorities(m, center))
+}
+
+function computePriorities(m: SMolecule, center: number): number[] | null {
   const nb = neighborsOf(m, center)
   if (nb.length !== 4) return null
   const sorted = [...nb].sort((a, b) => compareBranches(m, center, b, a))
@@ -91,6 +107,10 @@ export function priorities(m: SMolecule, center: number): number[] | null {
 
 /** R or S for a stereocenter (null if it isn't one). */
 export function descriptor(m: SMolecule, center: number): 'R' | 'S' | null {
+  return remember(m, `d${center}`, () => computeDescriptor(m, center))
+}
+
+function computeDescriptor(m: SMolecule, center: number): 'R' | 'S' | null {
   const p = priorities(m, center)
   if (!p) return null
   const c = m.atoms[center].pos
@@ -101,7 +121,7 @@ export function descriptor(m: SMolecule, center: number): 'R' | 'S' | null {
 
 /** Every stereocenter (sp³ atom with four different groups), in atom order. */
 export function stereocenters(m: SMolecule): number[] {
-  return m.atoms.map((_, i) => i).filter((i) => m.atoms[i].el !== 'H' && priorities(m, i) !== null)
+  return remember(m, 'centers', () => m.atoms.map((_, i) => i).filter((i) => m.atoms[i].el !== 'H' && priorities(m, i) !== null))
 }
 
 /**
@@ -130,12 +150,30 @@ export function constitutionClasses(m: SMolecule): number[] {
 export function isChiral(m: SMolecule): boolean {
   const centers = stereocenters(m)
   if (!centers.length) return false
-  const mirror: SMolecule = { atoms: m.atoms.map((a) => ({ el: a.el, pos: [-a.pos[0], a.pos[1], a.pos[2]] })), bonds: m.bonds }
-  const cls = constitutionClasses(m)
-  const byClass = (mol: SMolecule) => {
+  const mirror = mirrorOf(m)
+  return configSignature(m) !== configSignature(mirror)
+}
+
+/** The mirror image of a model (x → −x). */
+export const mirrorOf = (m: SMolecule): SMolecule => ({ atoms: m.atoms.map((a) => ({ el: a.el, pos: [-a.pos[0], a.pos[1], a.pos[2]] })), bonds: m.bonds })
+
+/**
+ * A fingerprint of a model's configuration: R/S per stereocenter, grouped by equivalent
+ * centers. Two stereoisomers (same connectivity, same atom order) are the same compound
+ * exactly when their fingerprints match.
+ */
+export function configSignature(m: SMolecule): string {
+  return remember(m, 'sig', () => {
+    const cls = constitutionClasses(m)
     const map = new Map<number, string[]>()
-    for (const c of centers) map.set(cls[c], [...(map.get(cls[c]) ?? []), descriptor(mol, c)!])
+    for (const c of stereocenters(m)) map.set(cls[c], [...(map.get(cls[c]) ?? []), descriptor(m, c)!])
     return [...map.entries()].map(([k, v]) => `${k}:${v.sort().join('')}`).sort().join('|')
-  }
-  return byClass(m) !== byClass(mirror)
+  })
+}
+
+/** How two stereoisomers (same connectivity and atom order) are related. */
+export function relationship(a: SMolecule, b: SMolecule): 'identical' | 'enantiomers' | 'diastereomers' {
+  if (configSignature(a) === configSignature(b)) return 'identical'
+  if (configSignature(mirrorOf(a)) === configSignature(b)) return 'enantiomers'
+  return 'diastereomers'
 }

@@ -32,7 +32,13 @@ export interface StereoView {
   /** The stereocenter in focus (atom index). */
   center?: number
   /** free: a tilted 3D view. lowest-away / lowest-toward: for reading R/S. fischer: chain back, sides forward. */
-  orient?: 'free' | 'lowest-away' | 'lowest-toward' | 'fischer'
+  orient?: 'free' | 'lowest-away' | 'lowest-toward' | 'fischer' | 'seeded'
+  /** For orient 'seeded': a repeatable random orientation (practice cards). */
+  seed?: number
+  /** Turn the comparison molecule to its own random orientation instead of lining it up. */
+  compareSeed?: number
+  /** Hide the glow on the focused stereocenter (e.g. "how many stereocenters?" cards). */
+  hideHalo?: boolean
   /** For orient 'fischer': the chain neighbors of the center, [up, down]. */
   fischerAxis?: [number, number]
   /** Show the 1 → 2 → 3 arrow around the focused center. */
@@ -137,6 +143,21 @@ function frameRotation(u: THREE.Vector3, v: THREE.Vector3, u2: THREE.Vector3, v2
   const from = basis(u, v)
   const to = basis(u2, v2)
   return new THREE.Quaternion().setFromRotationMatrix(to.multiply(from.transpose()))
+}
+
+/** A repeatable, evenly spread random rotation for a seed (Shoemake's method). */
+export function seededRotation(seed: number) {
+  let t = (seed * 2654435761) >>> 0
+  const rand = () => {
+    t = (t + 0x6d2b79f5) >>> 0
+    let r = Math.imul(t ^ (t >>> 15), 1 | t)
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r)
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
+  }
+  const [u1, u2, u3] = [rand(), rand(), rand()]
+  const a = Math.sqrt(1 - u1)
+  const b = Math.sqrt(u1)
+  return new THREE.Quaternion(a * Math.sin(2 * Math.PI * u2), a * Math.cos(2 * Math.PI * u2), b * Math.sin(2 * Math.PI * u3), b * Math.cos(2 * Math.PI * u3))
 }
 
 /** Atoms reached from `start` without passing through `block`. */
@@ -415,6 +436,7 @@ export class StereoScene {
     const dir = (i: number) => V(m.atoms[i].pos).sub(c).normalize()
     const p = this.ranked(m, center)
     const mode = v.orient ?? 'free'
+    if (mode === 'seeded') return seededRotation(v.seed ?? 0)
     if (mode === 'fischer' && v.fischerAxis) {
       const [up, down] = v.fischerAxis.map(dir)
       return frameRotation(up.clone().add(down), up.clone().sub(down), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0))
@@ -525,7 +547,7 @@ export class StereoScene {
 
     // Halo on the focused stereocenter.
     const isCenter = this.centers.includes(this.centerAtom)
-    this.halo.visible = isCenter
+    this.halo.visible = isCenter && !v.hideHalo
     this.halo.position.copy(this.pos[this.centerAtom]).sub(c)
     this.halo.scale.setScalar(radiusOf(v.model.atoms[this.centerAtom].el) + 0.16)
 
@@ -566,7 +588,8 @@ export class StereoScene {
       this.other.place(v.compare.atoms.map((a) => V(a.pos)))
       const oc = V(v.compare.atoms[Math.min(this.centerAtom, v.compare.atoms.length - 1)].pos)
       this.other.group.position.copy(oc).negate()
-      this.otherRoot.quaternion.copy(this.root.quaternion).multiply(this.compareQ)
+      if (v.compareSeed !== undefined) this.otherRoot.quaternion.copy(seededRotation(v.compareSeed))
+      else this.otherRoot.quaternion.copy(this.root.quaternion).multiply(this.compareQ)
       this.otherRoot.position.set(-this.shift.value, 0, 0)
       this.otherRoot.scale.setScalar(0.6 + 0.4 * this.compareK.value)
     }
@@ -762,6 +785,8 @@ export class StereoScene {
     this.mats.forEach((m) => m.dispose())
     this.bondMat.dispose()
     this.arrowMat.dispose()
+    for (const mesh of [this.mirrorGlass, this.planeGlass, this.halo]) (mesh.material as THREE.Material).dispose()
+    ;(this.mirrorEdge.material as THREE.Material).dispose()
     this.stage.dispose()
   }
 }

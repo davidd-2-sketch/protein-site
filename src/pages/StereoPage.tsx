@@ -24,57 +24,14 @@ import { fischer, groupName } from '../stereo/fischer'
 import FischerDrawing from '../stereo/FischerDrawing'
 import { STEREO_LESSONS, type StereoLessonView } from '../stereo/lessons'
 import { STEREO, stereoById, type StereoMolecule } from '../stereo/molecules'
-import { StereoScene, type StereoLabel } from '../stereo/StereoScene'
+import { StereoScene } from '../stereo/StereoScene'
+import StereoLabels from '../stereo/StereoLabels'
 import { constitutionClasses, descriptor, isChiral, neighborsOf, priorities, stereocenters } from '../stereo/cip'
 import type { SMolecule } from '../stereo/smiles'
 import './StereoPage.css'
 
 /** Shown while the lesson list is open. */
 const COVER: StereoLessonView = { molecule: 'l-alanine', orient: 'free', rs: true }
-
-/** HTML labels pinned to the 3D scene: element symbols, priorities, R/S, mismatch marks. */
-function StereoLabels({ scene, opts }: { scene: StereoScene; opts: { priorities: boolean; rs: boolean; elements: boolean } }) {
-  const [labels, setLabels] = useState<StereoLabel[]>([])
-  const refs = useRef(new Map<string, HTMLDivElement>())
-  const sig = useRef('')
-  useEffect(() => {
-    const place = () => {
-      const list = scene.labels(opts)
-      const s = list.map((l) => `${l.key}:${l.text}`).join('|')
-      if (s !== sig.current) {
-        sig.current = s
-        setLabels(list)
-      }
-      for (const l of list) {
-        const el = refs.current.get(l.key)
-        if (!el) continue
-        const q = scene.stage.project(l.pos)
-        el.style.visibility = q.behind ? 'hidden' : 'visible'
-        el.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -50%)`
-      }
-    }
-    place()
-    return scene.stage.onAfterRender(place)
-  }, [scene, opts])
-  // New labels are positioned on the next frame, so ask for one.
-  useEffect(() => scene.stage.requestRender(), [scene, labels])
-  return (
-    <div className="overlay" aria-hidden="true">
-      {labels.map((l) => (
-        <div
-          key={l.key}
-          ref={(el) => {
-            if (el) refs.current.set(l.key, el)
-            else refs.current.delete(l.key)
-          }}
-          className={`st-label is-${l.kind} ${l.rank ? `is-p${l.rank}` : ''}`}
-        >
-          {l.text}
-        </div>
-      ))}
-    </div>
-  )
-}
 
 const GROUPS: { name: string; ids: string[] }[] = [
   { name: 'One stereocenter', ids: ['cbrclf', 'butanol-r', 'bromobutane-s', 'l-alanine', 'l-lactic', 'd-glyceraldehyde'] },
@@ -248,7 +205,7 @@ export default function StereoPage() {
   }, [showFischer, shown, shownModel])
 
   /* ---------- Explore facts ---------- */
-  const named = inLessons ? null : identify(model)
+  const named = useMemo(() => (inLessons ? null : identify(model)), [inLessons, model])
   const chiral = useMemo(() => isChiral(model), [model])
   const locant = (a: number) => entry.centers.find((c) => c.atom === a)?.label ?? `C${a + 1}`
   const config = centers.map((c) => `${locant(c)} (${descriptor(model, c)})`).join(', ')
@@ -284,6 +241,7 @@ export default function StereoPage() {
       onExit={L.exit}
       onClose={() => setMode('explore')}
       onQuizDone={L.onQuizDone}
+      practiceTopic="stereo"
     />
   ) : (
     <section className="lesson stereo-panel" aria-label="Explore stereochemistry">

@@ -39,7 +39,7 @@ const IDLE = { kind: 'vsepr' as const, before: idealState(4, 0), after: idealSta
 /** Topics in the same course groups as the top bar. */
 const GROUPS: { name: string; topics: Topic[] }[] = [
   { name: 'General Chem', topics: ['lewis', 'shapes', 'orbitals', 'mo', 'polarity', 'trends'] },
-  { name: 'Organic', topics: ['reactions'] },
+  { name: 'Organic', topics: ['stereo', 'reactions'] },
   { name: 'Biochem', topics: ['enzymes'] },
 ]
 
@@ -58,6 +58,8 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
       return { kind: 'illustrative', name: 'Bond dipoles' }
     case 'lewis':
       return { kind: 'illustrative', name: 'Lewis structure' }
+    case 'stereo':
+      return visual.fischer ? null : { kind: 'illustrative', name: '3D model', source: 'ideal bond angles' }
     case 'enzyme3d':
       return { kind: 'experimental', name: 'Enzyme', source: <span className="mono">PDB {STRUCTURES[revealed && visual.after ? visual.after : visual.structure].pdb}</span> }
     default:
@@ -68,7 +70,7 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
 export default function PracticePage() {
   const [params] = useSearchParams()
   const linkedTopic = TOPICS.find((t) => t.id === params.get('topic'))?.id
-  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'reactions', 'polarity', 'enzymes'])
+  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'reactions', 'polarity', 'enzymes'])
   /** Arriving from a "Practice this topic" link: just that topic, until the student changes it. */
   const [linked, setLinked] = useState<Topic[] | null>(linkedTopic ? [linkedTopic] : null)
   const topics = linked ?? savedTopics
@@ -202,7 +204,7 @@ export default function PracticePage() {
                       reveals={false}
                       label="Look, then answer"
                       prompt={
-                        question.visual.kind === 'kinetics' || question.visual.kind === 'energy' || question.visual.kind === 'mo'
+                        question.visual.kind === 'kinetics' || question.visual.kind === 'energy' || question.visual.kind === 'mo' || (question.visual.kind === 'stereo' && !!question.visual.fischer)
                           ? 'Read the diagram, then pick an answer.'
                           : question.visual.kind === 'lewis'
                             ? 'Look at the drawing, then pick an answer.'

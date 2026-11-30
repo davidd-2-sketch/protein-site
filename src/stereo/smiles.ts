@@ -103,11 +103,19 @@ function parse(smiles: string) {
 /* ---------------------------------------------------------------- 3D geometry */
 const LENGTHS: Record<string, number> = {
   'C-C': 1.53, 'C=C': 1.34, 'C-H': 1.09, 'C-O': 1.43, 'C=O': 1.21, 'C-N': 1.47, 'C-F': 1.35,
-  'C-Cl': 1.77, 'C-Br': 1.94, 'C-I': 2.14, 'O-H': 0.96, 'N-H': 1.01,
+  'C-Cl': 1.77, 'C-Br': 1.94, 'C-I': 2.14, 'O-H': 0.96, 'N-H': 1.01, 'C-S': 1.82, 'S-H': 1.34,
+  'C=N': 1.28, 'N-C': 1.47,
 }
 const bondLength = (a: string, b: string, order: number) => {
   const sym = order === 2 ? '=' : '-'
   return LENGTHS[`${a}${sym}${b}`] ?? LENGTHS[`${b}${sym}${a}`] ?? 1.5
+}
+
+/** Rotate v around a unit axis by an angle (Rodrigues' formula). */
+function rotate(v: Vec3, k: Vec3, a: number): Vec3 {
+  const c = Math.cos(a)
+  const s = Math.sin(a)
+  return add(add(mul(v, c), mul(cross(k, v), s)), mul(k, dot(k, v) * (1 - c)))
 }
 
 /** Any unit vector perpendicular to `v`. */
@@ -221,6 +229,75 @@ export function fromSmiles(smiles: string): SMolecule {
   }
   place(0, null, null)
   if (placed.size !== atoms.length) throw new Error(`Could not place every atom of ${smiles}`)
+
+  // End groups (OH, NH₂, CH₃, SH): turn their hydrogens around the bond to give them the most
+  // room. This only spins H atoms, so the molecule's handedness can't change.
+  const nbAll = (i: number) => allBonds.flatMap((b) => (b[0] === i ? [b[1]] : b[1] === i ? [b[0]] : []))
+  for (let i = 0; i < pa.length; i++) {
+    const nb = nbAll(i)
+    const heavy = nb.filter((k) => atoms[k].el !== 'H')
+    const hs = nb.filter((k) => atoms[k].el === 'H')
+    if (heavy.length !== 1 || !hs.length) continue
+    const axis = norm(sub(atoms[i].pos, atoms[heavy[0]].pos))
+    const start = hs.map((h) => sub(atoms[h].pos, atoms[i].pos))
+    const others = atoms.map((_, k) => k).filter((k) => k !== i && !hs.includes(k))
+    let best = 0
+    let bestGap = -1
+    for (let step = 0; step < 12; step++) {
+      const ang = (step * Math.PI) / 6
+      const gap = Math.min(...start.map((v) => add(atoms[i].pos, rotate(v, axis, ang))).flatMap((p) => others.map((k) => Math.hypot(...sub(p, atoms[k].pos)))))
+      if (gap > bestGap + 1e-6) {
+        bestGap = gap
+        best = ang
+      }
+    }
+    hs.forEach((h, j) => (atoms[h].pos = add(atoms[i].pos, rotate(start[j], axis, best))))
+  }
+  // Crowding across the chain (rare; e.g. fructose's C1 next to the C=O): turn the smaller side
+  // of a single bond until nothing is too close. Turning around a single bond is only a change
+  // of conformation; no stereocenter's R/S can change.
+  const close = 1.1
+  const tooClose = () => {
+    let worst = Infinity
+    for (let i = 0; i < atoms.length; i++)
+      for (let j = i + 1; j < atoms.length; j++) {
+        if (allBonds.some((b) => (b[0] === i && b[1] === j) || (b[0] === j && b[1] === i))) continue
+        worst = Math.min(worst, Math.hypot(...sub(atoms[i].pos, atoms[j].pos)))
+      }
+    return worst
+  }
+  if (tooClose() < close)
+    for (const [a, b, order] of allBonds) {
+      if (order !== 1 || atoms[a].el === 'H' || atoms[b].el === 'H') continue
+      // The side of the bond away from atom 0.
+      const side = new Set([b])
+      const stack = [b]
+      while (stack.length) {
+        const i = stack.pop()!
+        for (const k of nbAll(i)) {
+          if (k === a || side.has(k)) continue
+          side.add(k)
+          stack.push(k)
+        }
+      }
+      if (side.size > atoms.length / 2) continue
+      const axis = norm(sub(atoms[b].pos, atoms[a].pos))
+      const orig = [...side].map((i) => sub(atoms[i].pos, atoms[b].pos))
+      let best = 0
+      let bestGap = tooClose()
+      for (let step = 1; step < 12; step++) {
+        const ang = (step * Math.PI) / 6
+        ;[...side].forEach((i, k) => (atoms[i].pos = add(atoms[b].pos, rotate(orig[k], axis, ang))))
+        const g = tooClose()
+        if (g > bestGap + 1e-6) {
+          bestGap = g
+          best = ang
+        }
+      }
+      ;[...side].forEach((i, k) => (atoms[i].pos = add(atoms[b].pos, rotate(orig[k], axis, best))))
+      if (tooClose() >= close) break
+    }
+
   // Center the model on its middle.
   const c = mul(atoms.reduce<Vec3>((s, a) => add(s, a.pos), [0, 0, 0]), 1 / atoms.length)
   atoms.forEach((a) => (a.pos = sub(a.pos, c)))
