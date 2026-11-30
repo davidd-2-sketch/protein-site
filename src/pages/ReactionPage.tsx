@@ -1,5 +1,5 @@
 /*
-  ReactionPage.tsx — animated substitution mechanisms: SN2, SN1, and the two side by side.
+  ReactionPage.tsx — animated mechanisms: SN2, SN1, E2, E1, and SN2 vs SN1 side by side.
 
   One number drives everything: s, the reaction progress (0 → 1).
     • The 3D scene moves atoms, bonds, and arrows to match s.
@@ -7,7 +7,7 @@
     • The energy diagram's dot sits at s.
     • The timeline plays s forward, or lets you drag it anywhere.
 
-  The view (SN2 | SN1 | Compare) is kept in the address (?m=sn1, ?m=compare), so it can be linked.
+  The view (SN2 | SN1 | E2 | E1 | Compare) is kept in the address (?m=e2, ?m=compare), so it can be linked.
 
   Layout (laptop):
     ┌──────────── 3D stage ──────────────────────────────┐
@@ -35,8 +35,8 @@ import Icon from '../components/Icon'
 import TopicLayout, { Toggle, ToolButton } from '../components/TopicLayout'
 import './ReactionPage.css'
 
-type View = 'sn2' | 'sn1' | 'compare'
-const VIEWS: View[] = ['sn2', 'sn1', 'compare']
+type View = 'sn2' | 'sn1' | 'e2' | 'e1' | 'compare'
+const VIEWS: View[] = ['sn2', 'sn1', 'e2', 'e1', 'compare']
 
 export default function ReactionPage() {
   const [params, setParams] = useSearchParams()
@@ -47,15 +47,29 @@ export default function ReactionPage() {
   return view === 'compare' ? <CompareView key="compare" onView={setView} /> : <SingleReaction key={view} def={REACTIONS[view]} onView={setView} />
 }
 
-/* ---------- SN2 | SN1 | Compare switch (same look as Lessons | Explore) ---------- */
+/** "SN2" (with a subscript N) or "E1". */
+function MechName({ def }: { def: ReactionDef }) {
+  return def.family === 'sub' ? (
+    <>
+      S<sub>N</sub>
+      {def.number}
+    </>
+  ) : (
+    <>E{def.number}</>
+  )
+}
+
+/* ---------- SN2 | SN1 | E2 | E1 | Compare switch (same look as Lessons | Explore) ---------- */
 function ReactionSwitch({ view, onView }: { view: View; onView: (v: View) => void }) {
   const options: { id: View; label: React.ReactNode }[] = [
     { id: 'sn2', label: <>S<sub>N</sub>2</> },
     { id: 'sn1', label: <>S<sub>N</sub>1</> },
+    { id: 'e2', label: 'E2' },
+    { id: 'e1', label: 'E1' },
     { id: 'compare', label: 'Compare' },
   ]
   return (
-    <div className="mode-switch is-three has-pill" role="radiogroup" aria-label="Reaction">
+    <div className="mode-switch is-five has-pill" role="radiogroup" aria-label="Reaction">
       <SlidingPill active={view} />
       {options.map((o) => (
         <button key={o.id} role="radio" aria-checked={view === o.id} className={`mode-btn ${view === o.id ? 'is-active' : ''}`} onClick={() => view !== o.id && onView(o.id)}>
@@ -212,8 +226,7 @@ function SingleReaction({ def, onView }: { def: ReactionDef; onView: (v: View) =
         kind: 'illustrative',
         name: (
           <>
-            S<sub>N</sub>
-            {def.number} reaction
+            <MechName def={def} /> reaction
           </>
         ),
         source: 'the motion is a teaching model',
@@ -287,8 +300,7 @@ const ReactionPanel = memo(function ReactionPanel(props: {
       <ReactionSwitch view={def.id} onView={props.onView} />
       <header className="reaction-head">
         <h1>
-          S<sub>N</sub>
-          {def.number} substitution
+          <MechName def={def} /> {def.family === 'sub' ? 'substitution' : 'elimination'}
         </h1>
         <p className="reaction-equation">{def.equation(props.face)}</p>
       </header>
@@ -351,10 +363,12 @@ const ReactionPanel = memo(function ReactionPanel(props: {
       )}
 
       <dl className="reaction-facts">
-        <div>
-          <dt>Configuration at C{def.stereoAtom.slice(1)}</dt>
-          <dd className="mono">{config ? `(${config})` : 'flat, no R/S'}</dd>
-        </div>
+        {def.stereoAtom && (
+          <div>
+            <dt>Configuration at C{def.stereoAtom.slice(1)}</dt>
+            <dd className="mono">{config ? `(${config})` : 'flat, no R/S'}</dd>
+          </div>
+        )}
         <div>
           <dt>Mechanism</dt>
           <dd>{def.summary}</dd>
@@ -489,7 +503,7 @@ function CompareView({ onView }: { onView: (v: View) => void }) {
                 {def.number}
               </strong>
               <span>{step.title}</span>
-              <span className="mono">C{def.stereoAtom.slice(1)}: {config ? `(${config})` : 'flat'}</span>
+              <span className="mono">C{def.stereoAtom?.slice(1)}: {config ? `(${config})` : 'flat'}</span>
             </div>
             <div ref={host} className="reaction-canvas" role="img" aria-label={`3D animation of ${def.ariaName}, currently at: ${step.title}.`} />
             {scene && <ReactionLabels scene={scene} s={s} labels={def.labels} kinds={['element', 'group', 'charge']} />}

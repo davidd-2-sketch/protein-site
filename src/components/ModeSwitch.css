@@ -33,7 +33,17 @@
   box-shadow: inset 0 0 0 1px var(--line-accent);
 }
 
-/* Three options (Reactions: SN2 | SN1 | Compare) */
+/* Three options */
 .mode-switch.is-three {
   grid-template-columns: repeat(3, 1fr);
+}
+
+/* Five options (Reactions: SN2 | SN1 | E2 | E1 | Compare) */
+.mode-switch.is-five {
+  grid-template-columns: repeat(4, 1fr) 1.5fr;
+}
+
+.mode-switch.is-five .mode-btn {
+  padding-left: 4px;
+  padding-right: 4px;
 }

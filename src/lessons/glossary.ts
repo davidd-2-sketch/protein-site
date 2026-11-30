@@ -124,6 +124,14 @@ export const GLOSSARY: Record<string, string> = {
   'steric strain': 'Extra energy from atoms or groups crowding into each other’s space.',
   'angle strain': 'Extra energy from bond angles squeezed or stretched away from their ideal value (109.5° for an sp³ carbon).',
   '1,3-diaxial interaction': 'The crowding between an axial group and the two axial hydrogens on the same side of the ring, two carbons away.',
+  // ---- Eliminations
+  elimination: 'A reaction that removes two atoms or groups from neighboring carbons, forming a double bond.',
+  alkene: 'A hydrocarbon with a carbon–carbon double bond (C=C).',
+  'β-hydrogen': 'A hydrogen on a carbon next to the carbon that holds the leaving group. Eliminations remove one.',
+  'anti-periplanar': 'Two bonds on neighboring carbons pointing in exactly opposite directions, in one plane (180° apart in a Newman projection). E2 needs the H and the leaving group arranged this way.',
+  'Zaitsev’s rule': 'In eliminations, the more substituted alkene (more carbon groups on the C=C) is usually the major product.',
+  'Hofmann product': 'The less substituted alkene from an elimination. It becomes more important with bulky bases like tert-butoxide.',
+  'trans-diaxial': 'On a cyclohexane chair: groups on neighboring carbons that are both axial, one pointing up and one down.',
 }
 
 /*

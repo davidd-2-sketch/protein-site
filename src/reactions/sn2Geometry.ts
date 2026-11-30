@@ -36,6 +36,10 @@ export interface ReactionBond {
   b: string
   /** 1 = full bond, 0 = no bond, in between = partial bond (drawn dashed). */
   order: number
+  /** A second (π) bond forming on top: 0 = none, 1 = full double bond, between = dashed. */
+  pi?: number
+  /** Which way the second stick sits beside the first (perpendicular to the bond). */
+  piSide?: Vec
 }
 
 /* ---------- Standard bond lengths (Å) ---------- */

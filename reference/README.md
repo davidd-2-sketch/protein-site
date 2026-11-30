@@ -176,3 +176,21 @@ CO geometry for the "polar" shapes; HF coefficients 0.45 H : 0.89 F), not comput
   butane per OpenStax §4.7, ring flip ≈ 10⁵ s⁻¹, cis-1,2-dimethyl chairs equal at 11.4 kJ/mol).
   Equilibrium percentages use K = e^(ΔE/RT) at 298 K (e.g. methyl 7.6 kJ/mol → 95.6%,
   which textbooks round to 95:5).
+
+## Eliminations (`src/reactions/e2Geometry.ts`, `e1Geometry.ts`, `elimination.ts`)
+
+Verified 2026-11-30:
+- E2 needs the β-H and leaving group anti-periplanar; in cyclohexanes, trans-diaxial, which can
+  override Zaitsev (OpenStax Organic Chemistry §11.8–11.9: menthyl vs neomenthyl chloride; the
+  rate ratio is quoted as both ~200× and ~10× by different sources, so no number is given).
+- 2-Bromobutane + ethoxide: mostly 2-butene, trans over cis (MSU Virtual Textbook; trans:cis ≈ 6:1
+  there). The lessons say "mostly" rather than quoting numbers that vary between sources.
+- Zaitsev vs Hofmann, 2-bromo-2-methylbutane: ~70% 2-methyl-2-butene with ethoxide; ~72–73%
+  2-methyl-1-butene with tert-butoxide (KPU Organic Chemistry ch. 8; Master Organic Chemistry,
+  citing Hughes & Ingold). Two sources agree.
+- E1: rate = k[RX], same carbocation as SN1, usually a mixture; heat shifts toward elimination
+  only modestly. t-BuBr in plain ethanol gives ~19% alkene (single source: Master Organic
+  Chemistry), quoted in the Deeper text as an example.
+- Decision rules for later parts: OpenStax/LibreTexts §11.12 (summary of reactivity).
+- Animations: E2 starts exactly anti-periplanar and ends as planar trans-2-butene; E1's leaving
+  H lines up with the empty p orbital; no atom clashes along either path (tests/elimination.test.ts).

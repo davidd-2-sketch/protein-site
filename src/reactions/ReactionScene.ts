@@ -86,6 +86,7 @@ export class ReactionScene {
   private atomMeshes = new Map<string, THREE.Mesh>()
   private solidBonds = new Map<string, [THREE.Mesh, THREE.Mesh]>()
   private dashedBonds = new Map<string, THREE.Mesh[]>()
+  private piBonds = new Map<string, { solid: [THREE.Mesh, THREE.Mesh]; dashes: THREE.Mesh[] }>()
   private arrows: CurvedArrow[] = []
   private mechanism: Mechanism
   private electrons: THREE.Mesh[] = []
@@ -113,7 +114,7 @@ export class ReactionScene {
 
     // Classic textbook view: nucleophile on the left, leaving group on the right,
     // seen slightly from above and to the side so the 3D "umbrella" is visible.
-    this.camera.position.set(4, 4.5, 20)
+    this.camera.position.set(...this.startView())
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
     this.controls.enableDamping = true
     this.controls.dampingFactor = 0.08
@@ -167,8 +168,15 @@ export class ReactionScene {
     }
   }
 
+  /** The starting camera position: the mechanism's preferred direction, 20 Å out. */
+  private startView(): [number, number, number] {
+    const d = this.mechanism.view ?? [4, 4.5, 20]
+    const l = Math.hypot(...d)
+    return [(d[0] / l) * 20.9, (d[1] / l) * 20.9, (d[2] / l) * 20.9]
+  }
+
   resetCamera() {
-    this.camera.position.set(4, 4.5, 20)
+    this.camera.position.set(...this.startView())
     this.controls.target.set(0, 0, 0)
     this.fitCamera()
   }
@@ -223,6 +231,13 @@ export class ReactionScene {
       const dashes = Array.from({ length: DASHES }, () => new THREE.Mesh(cylinder, this.dashMaterial))
       dashes.forEach((d) => this.scene.add(d))
       this.dashedBonds.set(key, dashes)
+      // Bonds that can become double get a second (π) stick, solid or dashed.
+      if (bond.pi !== undefined) {
+        const pi: [THREE.Mesh, THREE.Mesh] = [new THREE.Mesh(cylinder, this.materialFor(elA)), new THREE.Mesh(cylinder, this.materialFor(elB))]
+        const piDashes = Array.from({ length: DASHES }, () => new THREE.Mesh(cylinder, this.dashMaterial))
+        ;[...pi, ...piDashes].forEach((m) => this.scene.add(m))
+        this.piBonds.set(key, { solid: pi, dashes: piDashes })
+      }
     }
 
     // One arrow per arrow the mechanism ever draws, each with an electron pair (two small glowing spheres).
@@ -258,17 +273,43 @@ export class ReactionScene {
       const partial = bond.order > 0.12 && !solid
       h1.visible = h2.visible = solid
       dashes.forEach((d) => (d.visible = partial))
+      // A forming double bond: the σ stick shifts aside to make room for the π stick.
+      const piK = bond.pi ?? 0
+      const side = bond.piSide ? new THREE.Vector3(...bond.piSide).normalize() : new THREE.Vector3(0, 0, 1)
+      const shift = side.clone().multiplyScalar(-0.09 * Math.min(1, piK * 2))
+      const a0 = a.clone().add(shift)
+      const b0 = b.clone().add(shift)
+      const r = piK > 0.12 ? BOND_RADIUS * 0.75 : BOND_RADIUS
       if (solid) {
-        const mid = a.clone().lerp(b, 0.5)
-        placeCylinder(h1, a, mid, BOND_RADIUS)
-        placeCylinder(h2, mid, b, BOND_RADIUS)
+        const mid = a0.clone().lerp(b0, 0.5)
+        placeCylinder(h1, a0, mid, r)
+        placeCylinder(h2, mid, b0, r)
       } else if (partial) {
         // Dashes along the bond, skipping the parts hidden inside the atoms.
         dashes.forEach((d, i) => {
           const t0 = (i + 0.2) / DASHES
           const t1 = (i + 0.7) / DASHES
-          placeCylinder(d, a.clone().lerp(b, t0), a.clone().lerp(b, t1), BOND_RADIUS * 0.7)
+          placeCylinder(d, a0.clone().lerp(b0, t0), a0.clone().lerp(b0, t1), BOND_RADIUS * 0.7)
         })
+      }
+      const pi = this.piBonds.get(key)
+      if (pi) {
+        const piSolid = piK >= 0.85
+        const piPartial = piK > 0.12 && !piSolid
+        pi.solid.forEach((m) => (m.visible = piSolid))
+        pi.dashes.forEach((m) => (m.visible = piPartial))
+        const a1 = a.clone().addScaledVector(side, 0.09)
+        const b1 = b.clone().addScaledVector(side, 0.09)
+        if (piSolid) {
+          const mid = a1.clone().lerp(b1, 0.5)
+          placeCylinder(pi.solid[0], a1, mid, BOND_RADIUS * 0.75)
+          placeCylinder(pi.solid[1], mid, b1, BOND_RADIUS * 0.75)
+        } else if (piPartial)
+          pi.dashes.forEach((d, i) => {
+            const t0 = (i + 0.2) / DASHES
+            const t1 = (i + 0.7) / DASHES
+            placeCylinder(d, a1.clone().lerp(b1, t0), a1.clone().lerp(b1, t1), BOND_RADIUS * 0.55)
+          })
       }
     }
 

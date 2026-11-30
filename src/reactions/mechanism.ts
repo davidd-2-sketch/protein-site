@@ -26,6 +26,8 @@ export interface Mechanism {
   arrows(s: number, atoms: ReactionAtom[]): ArrowSpec[]
   /** Half the width and height (Å) of the region the camera should fit. */
   extent: { halfW: number; halfH: number }
+  /** Where the camera starts (a direction; default slightly above and to the right of +z). */
+  view?: Vec
 }
 
 /* ---------- vector helpers shared by mechanism files ---------- */
