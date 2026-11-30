@@ -17,7 +17,7 @@
 import * as THREE from 'three'
 import { Stage3D } from '../three/Stage3D'
 import { elementStyle } from '../three/elements'
-import { matte, sphereGeometry, type GlossyMaterial } from '../three/quality3d'
+import { glossy, sphereGeometry, type GlossyMaterial } from '../three/quality3d'
 import { descriptor, neighborsOf, priorities, stereocenters } from './cip'
 import type { SMolecule, Vec3 } from './smiles'
 
@@ -25,8 +25,7 @@ const V = (p: Vec3) => new THREE.Vector3(p[0], p[1], p[2])
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const ACCENT = '#6fe3ff'
 const ARROW = '#ffd27a'
-// Slim balls and sticks: busy molecules stay readable and groups don't overlap as much.
-const radiusOf = (el: string) => 0.14 + 0.17 * elementStyle(el).covalentRadius
+const radiusOf = (el: string) => 0.15 + 0.19 * elementStyle(el).covalentRadius
 
 export interface StereoView {
   model: SMolecule
@@ -126,7 +125,7 @@ export class MolMeshes {
         side = ref.sub(dir.clone().multiplyScalar(ref.dot(dir))).normalize()
         if (side.lengthSq() < 1e-6) side.set(0, 0, 1)
       }
-      const r = b.order === 2 ? 0.04 : 0.058
+      const r = b.order === 2 ? 0.045 : 0.07
       b.mesh.scale.set(r, len, r)
       b.mesh.position.copy(a).addScaledVector(dir, len / 2).addScaledVector(side, b.offset)
       b.mesh.quaternion.setFromUnitVectors(up, dir)
@@ -270,7 +269,7 @@ export class StereoScene {
     this.stage = new Stage3D(container, 'stereo')
     this.stage.scene.add(this.world)
     this.world.add(this.root, this.copyRoot, this.otherRoot)
-    this.bondMat = matte('#c3c8df')
+    this.bondMat = glossy({ color: '#c8cde6', roughness: 0.35, clearcoat: 0.4 })
 
     // The mirror: a pane of faintly tinted glass with a bright edge.
     const glassMat = new THREE.MeshBasicMaterial({ color: '#9fb4ff', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
@@ -297,7 +296,7 @@ export class StereoScene {
   private mat(el: string) {
     let m = this.mats.get(el)
     if (!m) {
-      m = matte(elementStyle(el).color)
+      m = glossy({ color: elementStyle(el).color, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.18 })
       this.mats.set(el, m)
     }
     return m
@@ -487,19 +486,18 @@ export class StereoScene {
     const step = (t: Tween, s: number) => {
       if (t.step(dt, s)) moving = true
     }
-    // Calm, unhurried motion.
-    step(this.qT, 1.2)
-    step(this.shift, 0.9)
-    step(this.mirrorK, 0.8)
-    step(this.overlayK, 1.8)
-    step(this.swapK, 1.5)
-    step(this.eclipseK, 1.7)
+    step(this.qT, 0.9)
+    step(this.shift, 0.7)
+    step(this.mirrorK, 0.6)
+    step(this.overlayK, 1.4)
+    step(this.swapK, 1.1)
+    step(this.eclipseK, 1.3)
     // The arrow draws itself once the molecule has finished turning.
-    if (this.qT.t >= 1) step(this.arrowK, 1.0)
+    if (this.qT.t >= 1) step(this.arrowK, 0.8)
     else if (this.arrowK.to > 0) moving = true
     if (this.eclipseK.t >= 1) step(this.planeK, 0.5)
     else if (this.planeK.to > 0) moving = true
-    step(this.compareK, 0.8)
+    step(this.compareK, 0.6)
     // Camera glides back to straight-on while the molecule turns.
     if (this.qT.t < 1) {
       const d = this.stage.camera.position.length()

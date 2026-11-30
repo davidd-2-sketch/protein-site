@@ -15,7 +15,7 @@
 /* Element symbols on heteroatoms (O, N, halogens). */
 .st-label.is-element {
   color: #fff;
-  font: 700 14.5px/1 var(--font-sans);
+  font: 700 13px/1 var(--font-sans);
   text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 0 1px #000;
 }
 
@@ -23,13 +23,13 @@
 .st-label.is-priority {
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: rgba(13, 14, 39, 0.92);
   border: 1.5px solid var(--accent);
   color: var(--text);
-  font: 700 14px/1 var(--font-sans);
+  font: 700 12.5px/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   animation: st-pop 220ms var(--ease) both;
 }
@@ -46,7 +46,7 @@
   background: rgba(13, 14, 39, 0.92);
   border: 1px solid rgba(255, 210, 122, 0.6);
   color: #ffd27a;
-  font: 700 16px/1.1 var(--font-sans);
+  font: 700 14px/1.1 var(--font-sans);
   animation: st-pop 260ms var(--ease) both;
 }
 
@@ -235,10 +235,4 @@
 .segmented-btn:disabled {
   opacity: 0.4;
   cursor: default;
-}
-
-.stereo-intro {
-  color: var(--text);
-  font-size: var(--fs-small);
-  line-height: var(--lh-snug);
 }

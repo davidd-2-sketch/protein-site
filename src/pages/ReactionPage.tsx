@@ -404,13 +404,10 @@ const ReactionPanel = memo(function ReactionPanel(props: {
 
       <DepthSwitch depth={depth} onDepth={onDepth} />
 
-      <details className="more-details">
-        <summary>About this animation</summary>
-        <p>
-          Illustrative motion: starting and ending shapes use standard bond lengths and angles. The path between them and the transition-state distances are
-          approximate. The energy diagram shows the shape, not real values.
-        </p>
-      </details>
+      <p className="lesson-note">
+        Illustrative motion: starting and ending shapes use standard bond lengths and angles. The path between them
+        and the transition-state distances are approximate. The energy diagram shows the shape, not real values.
+      </p>
     </section>
   )
 })
@@ -546,13 +543,10 @@ function GuideView({ onView }: { onView: (v: View) => void }) {
           <button className="btn btn-sm btn-quiet guide-compare" onClick={() => onView('compare')}>
             See S<sub>N</sub>2 and S<sub>N</sub>1 side by side <Icon name="arrow" size={16} />
           </button>
-          <details className="more-details">
-            <summary>About these predictions</summary>
-            <p>
+          <p className="lesson-note">
               These are the standard textbook rules (OpenStax Organic Chemistry §11.12). Real reactions often give mixtures; the guide names the main pathway and its usual
               competitor, without percentages. Solvent matters too: polar aprotic solvents favor S<sub>N</sub>2 and E2, polar protic ones S<sub>N</sub>1 and E1.
-            </p>
-          </details>
+          </p>
         </section>
       }
       label={{ kind: 'illustrative', name: `Substrate: ${sp.label}`, source: 'the glowing carbon holds Br' }}

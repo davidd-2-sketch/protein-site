@@ -223,18 +223,9 @@
 }
 
 .conf-chair-parts {
-  margin-top: 2px;
   color: var(--text-faint);
-  font-size: 13px;
 }
 
 .conf-chair-extra {
   color: #ffd27a;
 }
-
-.conf-intro {
-  color: var(--text);
-  font-size: var(--fs-small);
-  line-height: var(--lh-snug);
-}
-

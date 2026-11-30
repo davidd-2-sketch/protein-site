@@ -661,25 +661,3 @@
   color: var(--text);
   font-weight: 600;
 }
-
-/* Technical notes, folded away until a curious student opens them. */
-.more-details {
-  color: var(--text-dim);
-  font-size: 13.5px;
-  line-height: var(--lh-snug);
-}
-
-.more-details summary {
-  cursor: pointer;
-  color: var(--text-faint);
-  font-weight: 600;
-  list-style-position: inside;
-}
-
-.more-details summary:hover {
-  color: var(--text-dim);
-}
-
-.more-details p {
-  margin-top: 6px;
-}

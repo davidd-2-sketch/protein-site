@@ -26,7 +26,6 @@ import { STEREO_LESSONS, type StereoLessonView } from '../stereo/lessons'
 import { STEREO, stereoById, type StereoMolecule } from '../stereo/molecules'
 import { StereoScene } from '../stereo/StereoScene'
 import StereoLabels from '../stereo/StereoLabels'
-import { elementKey } from '../three/elementKey'
 import { constitutionClasses, descriptor, isChiral, neighborsOf, priorities, stereocenters } from '../stereo/cip'
 import type { SMolecule } from '../stereo/smiles'
 import './StereoPage.css'
@@ -251,7 +250,6 @@ export default function StereoPage() {
         <p className="lesson-kicker">{named ? named.formula : entry.formula}</p>
         <h1 className="stereo-title">{named?.name ?? `${entry.name}, rearranged`}</h1>
       </header>
-      <p className="stereo-intro">Drag to turn the molecule. Click a glowing carbon to see its priorities, then try “Group 4 away”, the mirror image, or swapping two groups.</p>
 
       <dl className="stereo-facts">
         <div>
@@ -327,13 +325,10 @@ export default function StereoPage() {
         </div>
       ))}
       <p className="stereo-note">{entry.blurb}</p>
-      <details className="more-details">
-        <summary>About these models</summary>
-        <p>
-          Models use ideal bond angles and typical bond lengths, built from PubChem’s structure (CID {entry.cid}). R/S is worked out from the 3D model with the
-          Cahn–Ingold–Prelog priority rules and checked against PubChem’s names.
-        </p>
-      </details>
+      <p className="lesson-note">
+        Models use ideal bond angles and typical bond lengths, built from PubChem’s isomeric SMILES (CID {entry.cid}). R/S is worked out from the 3D model
+        with the Cahn–Ingold–Prelog rules and checked against PubChem’s names.
+      </p>
     </section>
   )
 
@@ -402,7 +397,6 @@ export default function StereoPage() {
       legend={
         <Legend
           items={[
-            ...elementKey(shownModel.atoms.map((a) => a.el)),
             { label: 'Stereocenter', color: '#6fe3ff' },
             ...((inLessons ? lessonView.arrow : vm === 'away') ? [{ label: '1 → 2 → 3', color: '#ffd27a' }] : []),
           ]}
