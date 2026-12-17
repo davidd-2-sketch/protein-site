@@ -117,7 +117,7 @@ export default function OrbitalsPage() {
       <section className="lesson orb-panel" aria-label="Choose what to view">
         <ModeSwitch mode="explore" onChange={() => setMode('lessons')} />
         <header className="orb-panel-head">
-          <h1>Orbitals</h1>
+          <h2>Orbitals</h2>
         </header>
         {EXPLORE.map((g) => (
           <div key={g.group} className="orb-group">

@@ -62,7 +62,7 @@ export default function PolarityPage() {
   const panel = (
       <section className="lesson pol-panel" aria-label="Polarity">
         <header>
-          <h1 className="pol-title">Polarity</h1>
+          <h2 className="pol-title">Polarity</h2>
           <p className="pol-sub">
             <RichText text="A molecule is polar when its [[bond dipoles|bond dipole]] don’t cancel. Ask two questions: are the bonds polar, and does the shape let them cancel?" />
           </p>

@@ -155,7 +155,7 @@ export default function MoPage() {
         <ModeSwitch mode="explore" onChange={() => setMode('lessons')} />
         <header>
           <p className="lesson-kicker">{molecule.name}</p>
-          <h1 className="mo-title">{formula}</h1>
+          <h2 className="mo-title">{formula}</h2>
         </header>
 
         <dl className="mo-facts">

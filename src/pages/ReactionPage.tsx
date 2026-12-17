@@ -307,9 +307,9 @@ const ReactionPanel = memo(function ReactionPanel(props: {
     <section className="lesson reaction-panel" aria-label="Reaction explanation">
       <ReactionSwitch view={def.id} onView={props.onView} />
       <header className="reaction-head">
-        <h1>
+        <h2>
           <MechName def={def} /> {def.family === 'sub' ? 'substitution' : 'elimination'}
-        </h1>
+        </h2>
         <p className="reaction-equation">{def.equation(props.face)}</p>
       </header>
 
@@ -460,7 +460,7 @@ function GuideView({ onView }: { onView: (v: View) => void }) {
         <section className="lesson reaction-panel guide-panel" aria-label="Which mechanism?">
           <ReactionSwitch view="guide" onView={onView} />
           <header className="reaction-head">
-            <h1>Which mechanism?</h1>
+            <h2>Which mechanism?</h2>
             <p className="compare-intro">Pick a substrate, a reagent, and the temperature. The guide predicts what usually happens, and why.</p>
           </header>
           <StepTransition id={`${sub}-${reagentId}-${heat}`} order={0}>
@@ -584,9 +584,9 @@ function CompareView({ onView }: { onView: (v: View) => void }) {
           <button className="lesson-back" onClick={() => onView('guide')}>
             ← Which one?
           </button>
-          <h1>
+          <h2>
             S<sub>N</sub>2 vs S<sub>N</sub>1
-          </h1>
+          </h2>
           <p className="compare-intro">
             Both play on one timeline, so you can compare the same stage of each. Near the middle, S<sub>N</sub>2 is at its
             only peak, while S<sub>N</sub>1 dips into a valley: the carbocation, an intermediate that S<sub>N</sub>2 never forms.

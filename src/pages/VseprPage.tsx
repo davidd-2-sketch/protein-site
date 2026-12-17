@@ -247,7 +247,7 @@ const ShapePanel = memo(function ShapePanel(props: {
       <header className="vsepr-panel-head">
         <div>
           <p className="lesson-kicker">{molecule ? `${molecule.name} · ${molecule.formula}` : 'Build your own'}</p>
-          <h1 className="vsepr-title">{shape.name}</h1>
+          <h2 className="vsepr-title">{shape.name}</h2>
           <p className="axe mono" aria-label={`A X ${shape.bonds} E ${shape.lone}`}>
             AX<sub>{shape.bonds}</sub>
             {shape.lone > 0 && (

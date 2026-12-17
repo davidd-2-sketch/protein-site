@@ -4,12 +4,13 @@
 
   <Routes> looks at the URL and picks which page component to show.
 */
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import TopBar from './components/TopBar'
 import LoadingScreen from './components/LoadingScreen'
 import HomePage from './pages/HomePage'
+import { pageMeta } from './nav/courses'
 import { installClickSounds } from './sound/sound'
 import { loadAboutPage, loadLewisPage, loadMoPage, loadStereoPage, loadConformPage, loadEnzymesPage, loadPolarityPage, loadPracticePage, loadTrendsPage } from './pages/loaders'
 import { installLinkPrefetch, loadOrbitalsPage, loadProteinPage, loadReactionPage, loadVseprPage, prefetchWhenIdle } from './pages/loaders'
@@ -32,9 +33,11 @@ const LewisPage = lazy(loadLewisPage)
 const MoPage = lazy(loadMoPage)
 const StereoPage = lazy(loadStereoPage)
 const ConformPage = lazy(loadConformPage)
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export default function App() {
   const location = useLocation()
+  const homeMeta = useRef<{ title: string; desc: string } | null>(null)
   // A link that names a lesson (e.g. Organic → Hybridization) reopens the page at that lesson,
   // even if the student is already on that page.
   const pageKey = location.pathname + (location.search.includes('lesson=') ? location.key : '')
@@ -42,6 +45,14 @@ export default function App() {
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0)
   }, [location.pathname, location.hash])
+  // Each page gets its own browser-tab title and description (the home page keeps index.html's).
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (!homeMeta.current) homeMeta.current = { title: document.title, desc: meta?.content ?? '' }
+    const page = pageMeta(location.pathname)
+    document.title = page?.title ?? homeMeta.current.title
+    if (meta) meta.content = page?.desc || homeMeta.current.desc
+  }, [location.pathname])
   // Quietly download the viewers in the background once the first page has settled.
   useEffect(() => prefetchWhenIdle(), [])
   // ...and any page the moment a student points at a link to it.
@@ -76,8 +87,8 @@ export default function App() {
             <Route path="/conformations" element={<ConformPage />} />
             {/* The old Progress page is gone; its address sends people home instead of to an error. */}
             <Route path="/progress" element={<Navigate to="/" replace />} />
-            {/* Any unknown URL falls back to the home page. */}
-            <Route path="*" element={<HomePage />} />
+            {/* Any unknown URL: a friendly "not found" page that lists every topic. */}
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
           </div>
         </Suspense>

@@ -16,7 +16,9 @@
   left and the panel on the right.
 */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import Icon from './Icon'
+import { pageName } from '../nav/courses'
 import './TopicLayout.css'
 
 export interface ModelLabel {
@@ -52,6 +54,7 @@ interface Props {
 
 export default function TopicLayout({ className = '', panel, label, options, control, legend, peek, children }: Props) {
   const [collapsed, setCollapsed] = useState(false)
+  const { pathname } = useLocation()
   const [optionsOpen, setOptionsOpen] = useState(false)
   const sheet = useRef<HTMLElement>(null)
   const optionsRef = useRef<HTMLDivElement>(null)
@@ -117,6 +120,8 @@ export default function TopicLayout({ className = '', panel, label, options, con
   return (
     <div className={`topic ${className} ${collapsed ? 'is-collapsed' : ''} ${control ? 'has-control' : ''}`}>
       <div className="topic-backdrop" aria-hidden="true" />
+      {/* One main heading per page, for screen readers (the visible titles change with the view). */}
+      <h1 className="sr-only">{pageName(pathname)}</h1>
 
       <div className="topic-stage">
         {children}

@@ -266,7 +266,7 @@ function Setup(props: { topics: Topic[]; onToggle: (t: Topic) => void; onStart: 
   return (
     <>
       <header>
-        <h1 className="practice-title">Practice</h1>
+        <h2 className="practice-title">Practice</h2>
         <p className="practice-sub">
           Up to ten cards at a time. Each one shows you something to look at: a shape, an orbital, the periodic table, or
           a moment in a reaction. No scores. Cards you miss come back later.
@@ -333,7 +333,7 @@ function Finish({ round, results, onAgain, onDone, focus }: { round: Question[];
     <>
       <header>
         <p className="lesson-kicker">Round finished</p>
-        <h1 className="practice-title">Nice work.</h1>
+        <h2 className="practice-title">Nice work.</h2>
         <p className="practice-sub">
           {misses.length === 0
             ? 'You went through every card. Nothing to review from this round.'

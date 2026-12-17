@@ -223,9 +223,9 @@ export default function LewisPage() {
         <ModeSwitch mode="explore" onChange={() => setMode('lessons')} />
         <header>
           <p className="lesson-kicker">Build it</p>
-          <h1 className="lewis-title">
+          <h2 className="lewis-title">
             {molecule.formula} <span>{molecule.name}</span>
-          </h1>
+          </h2>
           <p className="lewis-sub">
             {valenceTotal(molecule)} valence electrons. Click an atom to add lone pairs, click a bond to make it double or triple, then press
             Check.

@@ -195,7 +195,7 @@ export default function ConformPage() {
         <>
           <header>
             <p className="lesson-kicker">Looking down {CHAINS[ex.chain].bond}</p>
-            <h1 className="conf-title">{CHAINS[ex.chain].name}</h1>
+            <h2 className="conf-title">{CHAINS[ex.chain].name}</h2>
           </header>
           <dl className="conf-facts">
             <div>
@@ -228,7 +228,7 @@ export default function ConformPage() {
         <>
           <header>
             <p className="lesson-kicker">Build a cyclohexane</p>
-            <h1 className="conf-title">{ringName(exSubs)}</h1>
+            <h2 className="conf-title">{ringName(exSubs)}</h2>
           </header>
           <div className="conf-group">
             <p className="conf-group-name">Group on C1</p>

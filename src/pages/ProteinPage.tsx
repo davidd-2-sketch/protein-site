@@ -263,7 +263,7 @@ export default function ProteinPage() {
       <ModeSwitch mode="explore" onChange={() => setLessonsOpen(true)} />
       <header>
         <p className="lesson-kicker">Explore</p>
-        <h1 className="protein-explore-title">Hemoglobin</h1>
+        <h2 className="protein-explore-title">Hemoglobin</h2>
       </header>
       <p className="lesson-text">Click any part of the protein to learn what it is.</p>
     </section>

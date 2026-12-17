@@ -245,7 +245,7 @@ export default function EnzymesPage() {
       <section className="lesson enzyme-panel" aria-label="Enzymes">
         <ModeSwitch mode="explore" onChange={() => setMode('lessons')} />
         <header>
-          <h1 className="enz-title">Enzymes</h1>
+          <h2 className="enz-title">Enzymes</h2>
           <p className="enz-sub">Two real enzymes from the Protein Data Bank. Click any residue to see what it does.</p>
         </header>
 

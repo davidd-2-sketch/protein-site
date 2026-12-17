@@ -42,7 +42,8 @@ src/
   reactions/, vsepr/, orbitals/, trends/, polarity/, enzymes/, lewis/, mo/, conform/, stereo/ (practice cards: src/practice/stereo.ts)
                   The 3D scene (or 2D drawing) and checked data for each topic
   data/           Structure files and science notes with sources
-scripts/          make-contours.mjs draws the home page's background lines (public/contours.svg)
+scripts/          make-contours.mjs draws the home page's background lines (public/contours.svg);
+                  og-image.svg is the link-preview picture (public/og-image.png, see below)
 public/fonts/     The Inter font, hosted on this site
 mockups/          The design mockups the redesign was built from
 ```
@@ -75,3 +76,16 @@ The live site uses [Vercel Web Analytics](https://vercel.com/docs/analytics) to 
   with `npm run dev`.
 - **Where to see the numbers:** [vercel.com](https://vercel.com) → your project →
   **Analytics** tab.
+
+## Link previews
+
+When someone shares a link, apps show `public/og-image.png` with the title and description
+set in `index.html`. The picture is drawn in `scripts/og-image.svg`. To re-make the PNG after
+editing it, run (uses your installed Chrome, with a throwaway profile):
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --user-data-dir=/tmp/og-chrome --window-size=1200,630 --screenshot=public/og-image.png "file://$PWD/scripts/og-image.svg"
+```
+
+If the site moves to its own domain, update the two `protein-site-ten.vercel.app` addresses
+in `index.html`.

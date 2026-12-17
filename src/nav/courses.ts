@@ -93,3 +93,21 @@ export function courseFor(pathname: string): Course['id'] | null {
 export function isCurrent(topic: TopicLink, course: Course, pathname: string) {
   return pathOf(topic.to) === pathname && courseFor(pathname) === course.id
 }
+
+/** Browser-tab title (and search-result title) for a page. */
+const SITE = 'protein-site'
+const OTHER_PAGES: Record<string, { title: string; desc: string }> = {
+  '/practice': { title: 'Practice', desc: 'Calm flashcards for every topic, each built around a 3D model or diagram. No scores, no sign-up.' },
+  '/about': { title: 'About', desc: 'Who made protein-site, where its data comes from, and how accuracy is checked.' },
+}
+function pageInfo(pathname: string) {
+  const topic = COURSES.flatMap((c) => c.topics).find((t) => pathOf(t.to) === pathname && !t.to.includes('?'))
+  return topic ? { title: topic.title, desc: topic.desc } : OTHER_PAGES[pathname]
+}
+/** The page's plain name, e.g. "Lewis structures" (used as its main heading for screen readers). */
+export const pageName = (pathname: string) => pageInfo(pathname)?.title ?? SITE
+export function pageMeta(pathname: string): { title: string; desc: string } | null {
+  if (pathname === '/') return null // the home page keeps the title and description in index.html
+  const page = pageInfo(pathname)
+  return page ? { title: `${page.title} · ${SITE}`, desc: page.desc } : { title: `Page not found · ${SITE}`, desc: '' }
+}

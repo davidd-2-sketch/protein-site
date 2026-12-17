@@ -118,7 +118,7 @@ export default function TrendsPage() {
         <section className="lesson trends-panel" aria-label="Choose what to show">
           <ModeSwitch mode="explore" onChange={() => setMode('lessons')} />
           <header>
-            <h1 className="trends-title">Periodic trends</h1>
+            <h2 className="trends-title">Periodic trends</h2>
             <p className="trends-sub">Pick one or more properties to show. Taller column = larger value.</p>
           </header>
 

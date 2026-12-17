@@ -248,7 +248,7 @@ export default function StereoPage() {
       <ModeSwitch mode="explore" onChange={() => setMode('lessons')} />
       <header>
         <p className="lesson-kicker">{named ? named.formula : entry.formula}</p>
-        <h1 className="stereo-title">{named?.name ?? `${entry.name}, rearranged`}</h1>
+        <h2 className="stereo-title">{named?.name ?? `${entry.name}, rearranged`}</h2>
       </header>
 
       <dl className="stereo-facts">
