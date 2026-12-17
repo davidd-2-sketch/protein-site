@@ -21,8 +21,8 @@ import type { Depth } from '../lessons/types'
 import { useLessons } from '../lessons/useLessons'
 import AminoLabels from '../amino/AminoLabels'
 import { AminoScene, FAMILY_COLOR } from '../amino/AminoScene'
-import { AMINO, aminoByThree, type AminoAcid, FAMILY_LABEL, FAMILY_ORDER, fmt2, fmtCharge, fmtPH, groups, majorForm, netCharge, pIShortcut, short } from '../amino/data'
-import { buildForm, formAt, type AminoForm } from '../amino/forms'
+import { AMINO, aminoByThree, FAMILY_LABEL, FAMILY_ORDER, fmt2, fmtCharge, fmtPH, groups, majorForm, netCharge, pIShortcut, short } from '../amino/data'
+import { formAt, neutralForm, type AminoForm } from '../amino/forms'
 import { AMINO_LESSONS, type AminoInput, type AminoLessonView } from '../amino/lessons'
 import TitrationChart from '../amino/TitrationChart'
 import './AminoPage.css'
@@ -276,11 +276,6 @@ export default function AminoPage() {
       {scene && <AminoLabels scene={scene} version={view} />}
     </TopicLayout>
   )
-}
-
-/** The uncharged molecule (–NH₂, –COOH), as PubChem draws it. */
-function neutralForm(a: AminoAcid): AminoForm {
-  return buildForm(a, { carboxylH: true, aminoH: false, sideH: a.model.site ? a.model.site.kind === 'acid' : null })
 }
 
 /** Which part of the amino acid an atom belongs to. */

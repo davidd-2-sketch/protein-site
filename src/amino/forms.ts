@@ -95,3 +95,6 @@ export function buildForm(a: AminoAcid, p: Protonation): AminoForm {
     charge: marks.reduce((s, k) => s + k.sign, 0),
   }
 }
+
+/** The uncharged molecule (–NH₂, –COOH, neutral side chain), the way it is usually drawn. */
+export const neutralForm = (a: AminoAcid) => buildForm(a, { carboxylH: true, aminoH: false, sideH: a.model.site ? a.model.site.kind === 'acid' : null })

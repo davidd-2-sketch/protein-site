@@ -26,6 +26,7 @@ import { useStoredState } from '../lessons/progress'
 import PracticeStage from '../practice/PracticeStage'
 import { buildAdaptiveRound, focusSkills, RECENT_MAX, recordAnswer, type SkillStats } from '../practice/adapt'
 import RichText from '../lessons/RichText'
+import { aminoByThree } from '../amino/data'
 import { TOPICS, type Question, type Topic, type Visual } from '../practice/questions'
 import { play } from '../sound/sound'
 import { idealState } from '../vsepr/states'
@@ -40,7 +41,7 @@ const IDLE = { kind: 'vsepr' as const, before: idealState(4, 0), after: idealSta
 const GROUPS: { name: string; topics: Topic[] }[] = [
   { name: 'General Chem', topics: ['lewis', 'shapes', 'orbitals', 'mo', 'polarity', 'trends'] },
   { name: 'Organic', topics: ['stereo', 'conform', 'reactions'] },
-  { name: 'Biochem', topics: ['protein', 'enzymes'] },
+  { name: 'Biochem', topics: ['amino', 'protein', 'enzymes'] },
 ]
 
 /** The honesty label for a card's visual. It never gives the answer away. */
@@ -68,6 +69,11 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
       return { kind: 'experimental', name: 'Enzyme', source: <span className="mono">PDB {STRUCTURES[revealed && visual.after ? visual.after : visual.structure].pdb}</span> }
     case 'hemo3d':
       return { kind: 'experimental', name: 'Hemoglobin', source: <span className="mono">PDB 4HHB</span> }
+    case 'amino3d': {
+      // The name only after answering: on most amino-acid cards it IS the answer.
+      const a = aminoByThree(revealed && visual.after?.three ? visual.after.three : visual.three)
+      return { kind: 'illustrative', name: revealed ? a.name : 'Amino acid', source: 'computed 3D shape from PubChem' }
+    }
     default:
       return null // charts carry their own "Schematic" / "Example numbers" tag
   }
@@ -76,7 +82,7 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
 export default function PracticePage() {
   const [params] = useSearchParams()
   const linkedTopic = TOPICS.find((t) => t.id === params.get('topic'))?.id
-  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'conform', 'reactions', 'polarity', 'protein', 'enzymes'])
+  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'conform', 'reactions', 'polarity', 'amino', 'protein', 'enzymes'])
   /** Arriving from a "Practice this topic" link: just that topic, until the student changes it. */
   const [linked, setLinked] = useState<Topic[] | null>(linkedTopic ? [linkedTopic] : null)
   const topics = linked ?? savedTopics

@@ -291,3 +291,13 @@ R/S label from the 3D models, so the lessons cannot drift from the data. Other c
 Left out because no source above supported it: "proteins are least soluble at their pI", the
 280 nm absorbance of Tyr/Trp, and leucine's share of all residues. Family names and grouping
 (Cys with polar, Tyr with aromatic) follow Lehninger, as on the Proteins page.
+
+### Amino acids practice cards (`src/practice/amino.ts`)
+
+Answers are calculated, not typed: families from the Lehninger grouping, codes and names from
+`src/protein/aminoAcids.ts`, charges and pIs from the pKa table above, R/S from the 3D models.
+Charge cards only use pHs at least one unit from every pKa, so the major form is clear-cut.
+Side-chain descriptions are checked against the 3D models' heavy atoms
+(`tests/aminoPractice.test.ts`). Fact cards use only the claims in the table above. Note: among
+ALL side chains, cysteine's pKa (8.37) is closer to 7.4 than histidine's (6.04); the His card
+asks only about basic side chains, and the test checks this.

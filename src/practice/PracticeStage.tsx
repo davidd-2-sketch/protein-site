@@ -41,6 +41,10 @@ import { StereoScene } from '../stereo/StereoScene'
 import { REACTIONS } from '../reactions/reactions'
 import { fromSmiles } from '../stereo/smiles'
 import Icon from '../components/Icon'
+import AminoLabels from '../amino/AminoLabels'
+import { AminoScene } from '../amino/AminoScene'
+import { aminoByThree } from '../amino/data'
+import { formAt, neutralForm } from '../amino/forms'
 import type { Interaction, LewisCard, Visual } from './questions'
 
 /** What a click or build card reports: right or not, and what to tell the student. */
@@ -100,6 +104,8 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
           <EnzymePracticeStage structure={visual.structure} after={visual.after} highlight={visual.highlight} revealed={revealed} />
         </Suspense>
       )
+    case 'amino3d':
+      return <AminoStage visual={visual} revealed={revealed} />
     case 'hemo3d':
       return (
         <Suspense fallback={<p className="practice-busy">Loading hemoglobin…</p>}>
@@ -214,6 +220,25 @@ function SubstrateStage({ visual }: { visual: Extract<Visual, { kind: 'substrate
   return (
     <div className="practice-canvas" ref={host}>
       {scene && <StereoLabels scene={scene} opts={opts} />}
+    </div>
+  )
+}
+
+/** One amino acid in 3D. Before answering, the side-chain glow is a neutral color (its family color could give the answer away). */
+function AminoStage({ visual, revealed }: { visual: Extract<Visual, { kind: 'amino3d' }>; revealed: boolean }) {
+  const [host, scene] = useScene((el) => new AminoScene(el))
+  const three = revealed && visual.after?.three ? visual.after.three : visual.three
+  const pH = revealed && visual.after && 'pH' in visual.after ? (visual.after.pH ?? null) : visual.pH
+  const view = useMemo(() => {
+    const a = aminoByThree(three)
+    // pH null: the uncharged molecule (–NH₂, –COOH), as usually drawn.
+    const form = pH === null ? neutralForm(a) : formAt(a, pH)
+    return { form, poseKey: three, family: revealed ? a.family : 'hidden', sideGlow: !!visual.sideGlow, caGlow: !!visual.caGlow, charges: pH !== null, elements: !!visual.elements, rs: !!visual.rs }
+  }, [three, pH, revealed, visual])
+  useEffect(() => scene?.setView(view), [scene, view])
+  return (
+    <div className="practice-canvas" ref={host}>
+      {scene && <AminoLabels scene={scene} version={view} />}
     </div>
   )
 }

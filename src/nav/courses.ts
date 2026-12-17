@@ -56,7 +56,7 @@ export const COURSES: Course[] = [
     name: 'Biochem',
     blurb: 'The molecules of life, from real lab data.',
     topics: [
-      { to: '/amino-acids', icon: 'amino', title: 'Amino acids', desc: 'All 20 in 3D: side-chain families, L and R/S, charges at any pH, and the isoelectric point.' },
+      { to: '/amino-acids', icon: 'amino', title: 'Amino acids', desc: 'All 20 in 3D: side-chain families, L and R/S, charges at any pH, and the isoelectric point.', practice: 'amino' },
       { to: '/protein', icon: 'protein', title: 'Proteins', desc: 'Build hemoglobin, from one amino acid to four chains.', practice: 'protein' },
       { to: '/enzymes', icon: 'enzymes', title: 'Enzymes', desc: 'How enzymes grab a molecule and speed up a reaction.', practice: 'enzymes' },
     ],

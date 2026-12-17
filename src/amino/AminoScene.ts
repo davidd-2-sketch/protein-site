@@ -114,7 +114,7 @@ export class AminoScene {
     this.glow.clear()
     if (v.sideGlow)
       for (const i of f.side) {
-        const m = new THREE.Mesh(this.sphere, this.glowMat(FAMILY_COLOR[v.family]))
+        const m = new THREE.Mesh(this.sphere, this.glowMat(FAMILY_COLOR[v.family] ?? '#dfe3ff'))
         m.position.copy(this.pos[i])
         m.scale.setScalar(radiusOf(f.mol.atoms[i].el) + (f.mol.atoms[i].el === 'H' ? 0.18 : 0.32))
         this.glow.add(m)

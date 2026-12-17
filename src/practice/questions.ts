@@ -29,10 +29,11 @@ import { STEREO_SKILLS, stereoFromId } from './stereo'
 import { CONFORM_SKILLS, conformFromId } from './conform'
 import { ELIM_SKILLS, elimFromId } from './elim'
 import { PROTEIN_SKILLS, proteinFromId, type HemoVisual } from './protein'
+import { AMINO_SKILLS, aminoFromId, type AminoVisual } from './amino'
 import { formalCharges, LEWIS, lewisById, valenceTotal, VALENCE, type LForm } from '../lewis/molecules'
 import { DIAGRAMS, diatomicById, fill, fmtOrder, ionFormula } from '../mo/diatomics'
 
-export type Topic = 'shapes' | 'orbitals' | 'trends' | 'reactions' | 'polarity' | 'enzymes' | 'lewis' | 'mo' | 'stereo' | 'conform' | 'protein'
+export type Topic = 'shapes' | 'orbitals' | 'trends' | 'reactions' | 'polarity' | 'enzymes' | 'lewis' | 'mo' | 'stereo' | 'conform' | 'amino' | 'protein'
 
 export const TOPICS: { id: Topic; name: string; blurb: string }[] = [
   { id: 'shapes', name: 'Shapes', blurb: 'Shapes of real molecules, lone pairs, bond angles, and hybridization.' },
@@ -40,6 +41,7 @@ export const TOPICS: { id: Topic; name: string; blurb: string }[] = [
   { id: 'trends', name: 'Trends', blurb: 'Compare, rank, and pick elements on the 3D periodic table.' },
   { id: 'reactions', name: 'Reactions', blurb: 'SN1, SN2, E1 and E2: which mechanism, substrates, Zaitsev vs Hofmann, rings, and frozen frames.' },
   { id: 'polarity', name: 'Polarity', blurb: 'Bond polarity, which end is δ−, and polar vs nonpolar shapes.' },
+  { id: 'amino', name: 'Amino acids', blurb: 'All 20 in 3D: side-chain families, one-letter codes, charge at any pH, pI, and L vs R/S.' },
   { id: 'protein', name: 'Proteins', blurb: 'Hemoglobin in 3D: side chains, levels of structure, key residues, cooperativity, and the Bohr effect.' },
   { id: 'enzymes', name: 'Enzymes', blurb: 'Kinetics graphs, inhibitors and Km/Vmax, and real active sites.' },
   { id: 'lewis', name: 'Lewis structures', blurb: 'Draw structures yourself, find formal charges, resonance, and exceptions.' },
@@ -76,9 +78,11 @@ export type Visual =
   /** Newman projection(s) of a chain, or a cyclohexane chair (practice/conform.ts). */
   | { kind: 'conform'; mode: 'newman'; chain: import('../conform/chains').Chain; phis: number[]; rot: number }
   | { kind: 'conform'; mode: 'ring'; subs: import('../conform/ConformScene').Sub[]; flipped: boolean; flipAfter?: boolean; diaxialAfter?: boolean }
-  /** A stereoisomer (practice/stereo.ts) in 3D from a repeatable angle, or as a Fischer projection. */
   /** Hemoglobin (PDB 4HHB) in 3D, optionally one highlighted residue (practice/protein.ts). */
   | HemoVisual
+  /** One amino acid in 3D, uncharged or at a pH (practice/amino.ts). */
+  | AminoVisual
+  /** A stereoisomer (practice/stereo.ts) in 3D from a repeatable angle, or as a Fischer projection. */
   | { kind: 'stereo'; mol: string; mask: number; seed: number; center?: number; view?: 'toward'; priorities?: boolean; arrow?: boolean; reveal?: 'away'; revealPriorities?: boolean; revealCenters?: boolean; hideHalo?: boolean; compare?: { mask: number; seed: number }; fischer?: 'one' | 'pair'; fischerMark?: number; hideName?: boolean; mirror?: boolean }
 
 export interface Question extends Quiz {
@@ -797,7 +801,7 @@ export function fromId(id: string): Question | null {
       case 'momag':
         return MAG_MOLECULES.includes(p[0]) ? moMagnetism(p[0]) : null
       default:
-        return moreFromId(kind, p) ?? stereoFromId(kind, p) ?? conformFromId(kind, p) ?? elimFromId(kind, p) ?? proteinFromId(kind, p)
+        return moreFromId(kind, p) ?? stereoFromId(kind, p) ?? conformFromId(kind, p) ?? elimFromId(kind, p) ?? proteinFromId(kind, p) ?? aminoFromId(kind, p)
     }
   } catch {
     /* an old or malformed ID: skip it */
@@ -836,7 +840,7 @@ const BASE_SKILLS: Record<string, Skill> = {
   momag: { topic: 'mo', name: 'paramagnetic or diamagnetic', share: 0.7, random: () => `momag:${pick(MAG_MOLECULES)}` },
 }
 
-export const SKILLS: Record<string, Skill> = { ...BASE_SKILLS, ...MORE_SKILLS, ...STEREO_SKILLS, ...CONFORM_SKILLS, ...ELIM_SKILLS, ...PROTEIN_SKILLS }
+export const SKILLS: Record<string, Skill> = { ...BASE_SKILLS, ...MORE_SKILLS, ...STEREO_SKILLS, ...CONFORM_SKILLS, ...ELIM_SKILLS, ...PROTEIN_SKILLS, ...AMINO_SKILLS }
 export const skillOf = (id: string) => id.split(':')[0]
 export const skillsFor = (topic: Topic) => Object.keys(SKILLS).filter((k) => SKILLS[k].topic === topic)
 
