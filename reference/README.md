@@ -235,3 +235,27 @@ Lehninger (see `src/protein/aminoAcids.ts`). Function and structure facts were c
 Left out on purpose (no source found in this check): peptide-bond planarity / partial
 double-bond character, and "Fe³⁺ cannot bind O₂". The distal histidine card says only that it
 sits next to the O₂ site, not that it hydrogen-bonds O₂.
+
+## Amino acids (`src/amino/`, `reference/amino-acids/`)
+
+Downloaded 2026-12-16 from PubChem (PUG REST): the computed 3D conformer (SDF) and the title,
+IUPAC name and isomeric SMILES of each of the 20 standard amino acids (`pubchem-names.csv`).
+CIDs: Gly 750, Ala 5950, Val 6287, Leu 6106, Ile 6306, Met 6137, Pro 145742, Phe 6140,
+Tyr 6057, Trp 6305, Ser 5951, Thr 6288, Cys 5862, Asn 6267, Gln 5961, Asp 5960, Glu 33032,
+Lys 5962, Arg 6322, His 6274. All are the L forms; PubChem names them (2S), except cysteine
+(2R, because sulfur outranks the carboxyl group), threonine (2S,3R) and isoleucine (2S,3S).
+`tests/amino.test.ts` re-derives every one of these R/S labels from the 3D models.
+`scripts/make-amino-acids.mjs` turns the SDFs into `src/amino/structures.ts`. The 3D shapes are
+computed (not measured): labeled Illustrative.
+
+pKa values (pK₁ α-COOH, pK₂ α-NH₃⁺, pK_R side chain): Voet & Voet, *Biochemistry*, Table 4-1,
+citing Dawson, Elliott, Elliott & Jones, *Data for Biochemical Research*, 3rd ed. (Oxford, 1986).
+Read from the table as posted at https://spdbv.unil.ch/TheMolecularLevel/Goodies/AATable.pdf.
+Every pI on the site is calculated from these (average of the two pKa values on either side of
+the neutral form, the standard textbook method), not copied.
+
+Cross-check: a second table (Northern Kentucky Univ. CHE 311,
+https://nku.edu/~russellk/courses/che311/aminoacids.htm, values like Lehninger/McMurry) gives
+pIs within 0.3 of ours for all 20 (tested). Textbooks really do differ by a few tenths (for
+example Phe pK₁ 2.20 here vs 1.83 there; His pK_R 6.04 vs 6.00); the page says so. That table
+prints Trp pK₁ as 2.83, which looks like a typo for 2.38 (its own pI, 5.89, needs 2.38).

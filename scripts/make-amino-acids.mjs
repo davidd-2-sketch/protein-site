@@ -1,0 +1,148 @@
+/*
+  make-amino-acids.mjs — turns PubChem's 3D files for the 20 amino acids
+  (reference/amino-acids/*.sdf) into src/amino/structures.ts.
+
+  Run it with:   node scripts/make-amino-acids.mjs
+
+  For each amino acid it writes the atoms and bonds (PubChem's computed 3D conformer of the
+  neutral, non-zwitterion molecule, hydrogens included) plus the parts the page needs:
+  the backbone atoms (N, Cα, carboxyl C, O, OH), the side-chain atoms, and the side chain's
+  ionizable atom (if any). Where a group can GAIN a proton (amines, Arg, His), it also works out
+  where that extra hydrogen goes: straight away from the atom's other bonds, 1.01 Å out.
+*/
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+const dir = new URL('../reference/amino-acids/', import.meta.url)
+const files = readdirSync(dir).filter((f) => f.endsWith('.sdf')).sort()
+
+function parseSdf(text) {
+  const lines = text.split('\n')
+  const nAtoms = parseInt(lines[3].slice(0, 3))
+  const nBonds = parseInt(lines[3].slice(3, 6))
+  const atoms = []
+  for (let i = 0; i < nAtoms; i++) {
+    const l = lines[4 + i]
+    atoms.push([l.slice(31, 34).trim(), +l.slice(0, 10), +l.slice(10, 20), +l.slice(20, 30)])
+  }
+  const bonds = []
+  for (let i = 0; i < nBonds; i++) {
+    const l = lines[4 + nAtoms + i]
+    bonds.push([parseInt(l.slice(0, 3)) - 1, parseInt(l.slice(3, 6)) - 1, parseInt(l.slice(6, 9))])
+  }
+  return { atoms, bonds }
+}
+
+const r4 = (x) => Math.round(x * 1e4) / 1e4
+const out = []
+for (const f of files) {
+  const three = f.slice(0, 3).toUpperCase()
+  const cid = +f.match(/cid(\d+)/)[1]
+  const { atoms, bonds } = parseSdf(readFileSync(new URL(f, dir), 'utf8'))
+  const nb = atoms.map(() => [])
+  for (const [a, b, o] of bonds) {
+    nb[a].push([b, o])
+    nb[b].push([a, o])
+  }
+  const el = (i) => atoms[i][0]
+  const hs = (i) => nb[i].filter(([k]) => el(k) === 'H').map(([k]) => k)
+  const heavy = (i) => nb[i].filter(([k]) => el(k) !== 'H').map(([k]) => k)
+
+  // Carboxyl carbons: C with two O neighbors, one by a double bond.
+  const carboxyls = atoms.map((_, i) => i).filter((i) => el(i) === 'C' && nb[i].filter(([k]) => el(k) === 'O').length === 2)
+  // The α-carbon: bonded to a carboxyl carbon AND to a nitrogen.
+  let ca = -1
+  let c = -1
+  for (const x of carboxyls)
+    for (const k of heavy(x))
+      if (el(k) === 'C' && heavy(k).some((j) => el(j) === 'N')) {
+        ca = k
+        c = x
+      }
+  if (ca < 0) throw new Error(`${three}: no α-carbon found`)
+  const n = heavy(ca).find((k) => el(k) === 'N')
+  const o = nb[c].find(([k, ord]) => el(k) === 'O' && ord === 2)[0]
+  const oxt = nb[c].find(([k, ord]) => el(k) === 'O' && ord === 1)[0]
+  const hxt = hs(oxt)[0]
+  const caH = hs(ca)
+  const backbone = new Set([n, ca, c, o, oxt, hxt, ...hs(n), caH[0]]) // Cα's H (glycine's second H counts as its side chain)
+  if (three !== 'GLY' && caH.length !== 1) throw new Error(`${three}: Cα should have one H`)
+  const side = atoms.map((_, i) => i).filter((i) => !backbone.has(i))
+
+  // Where a new H goes on an atom: opposite its other bonds.
+  const addH = (i) => {
+    const p = atoms[i].slice(1)
+    const s = [0, 0, 0]
+    for (const [k] of nb[i]) {
+      const q = atoms[k].slice(1)
+      const d = q.map((v, j) => v - p[j])
+      const len = Math.hypot(...d)
+      d.forEach((v, j) => (s[j] += v / len))
+    }
+    const len = Math.hypot(...s)
+    return p.map((v, j) => r4(v - (1.01 * s[j]) / len))
+  }
+
+  // The side chain's ionizable atom.
+  let site = null
+  const sideHeavy = side.filter((i) => el(i) !== 'H')
+  if (three === 'ASP' || three === 'GLU') {
+    const x = carboxyls.find((k) => k !== c)
+    const oh = nb[x].find(([k, ord]) => el(k) === 'O' && ord === 1)[0]
+    site = { atom: oh, kind: 'acid', h: hs(oh)[0] }
+  } else if (three === 'CYS') {
+    const s = sideHeavy.find((i) => el(i) === 'S')
+    site = { atom: s, kind: 'acid', h: hs(s)[0] }
+  } else if (three === 'TYR') {
+    const oh = sideHeavy.find((i) => el(i) === 'O')
+    site = { atom: oh, kind: 'acid', h: hs(oh)[0] }
+  } else if (three === 'LYS') {
+    const nz = sideHeavy.find((i) => el(i) === 'N')
+    site = { atom: nz, kind: 'base', addH: addH(nz) }
+  } else if (three === 'ARG' || three === 'HIS') {
+    // The one nitrogen with no H: PubChem draws Arg as C–N=C(NH₂)₂ and His as the 1H tautomer,
+    // so this is the nitrogen that picks up the proton.
+    const bare = sideHeavy.filter((i) => el(i) === 'N' && hs(i).length === 0)
+    if (bare.length !== 1) throw new Error(`${three}: expected one N without H, found ${bare.length}`)
+    site = { atom: bare[0], kind: 'base', addH: addH(bare[0]) }
+  }
+
+  out.push({
+    three,
+    cid,
+    atoms: atoms.map(([e, x, y, z]) => [e, r4(x), r4(y), r4(z)]),
+    bonds,
+    n,
+    ca,
+    c,
+    o,
+    oxt,
+    hxt,
+    side,
+    nAddH: addH(n),
+    site,
+  })
+}
+
+const body = out.map((m) => '  ' + JSON.stringify(m)).join(',\n')
+writeFileSync(
+  new URL('../src/amino/structures.ts', import.meta.url),
+  `/*
+  structures.ts — GENERATED by scripts/make-amino-acids.mjs from PubChem's computed 3D conformers
+  (reference/amino-acids/*.sdf). Do not edit by hand: re-run the script.
+
+  Each model is the neutral molecule (–NH₂, –COOH), hydrogens included. Atom indices:
+    n, ca, c, o, oxt, hxt   backbone N, Cα, carboxyl C, C=O oxygen, OH oxygen, and its H
+    side                    side-chain atoms (glycine: its second Cα hydrogen)
+    nAddH                   where the extra H goes when the amino group is protonated (–NH₃⁺)
+    site                    the side chain's ionizable atom: 'acid' loses H (index h),
+                            'base' gains one at addH
+  PubChem 3D conformers are computed shapes, not measured ones: label them Illustrative.
+*/
+import type { AminoModel } from './types'
+
+export const MODELS: AminoModel[] = [
+${body},
+]
+`,
+)
+console.log(`Wrote ${out.length} amino acids.`)
