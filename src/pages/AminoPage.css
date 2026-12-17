@@ -61,37 +61,62 @@
   color: var(--text-faint);
 }
 
-.aa-groups {
-  width: 100%;
-  border-collapse: collapse;
+.aa-blurb {
+  color: var(--text-dim);
   font-size: var(--fs-small);
+  line-height: 1.5;
 }
 
-.aa-groups th {
-  padding: 0 0 6px;
+/* "No overall charge at pH 6.1": a quiet button that moves the slider there. */
+.aa-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.aa-parts {
+  display: grid;
+  gap: 8px;
+}
+
+.aa-parts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.aa-parts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--fs-small);
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.aa-parts li strong {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+.aa-hint {
   color: var(--text-faint);
   font-size: var(--fs-micro);
-  font-weight: var(--fw-medium);
-  text-align: left;
-}
-
-.aa-groups td {
-  padding: 6px 8px 6px 0;
-  border-top: 1px solid var(--line);
-  color: var(--text-dim);
-  vertical-align: middle;
-}
-
-.aa-groups td:first-child {
-  color: var(--text);
 }
 
 .aa-q {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-left: 4px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   font: 700 12px/1 var(--font-sans);
   color: #fff;
@@ -101,6 +126,9 @@
 }
 .aa-q.is-minus {
   background: #c23b4e;
+}
+.aa-q.is-half {
+  background: #7a5fc2;
 }
 .aa-q.is-zero {
   background: var(--bg-3);
@@ -264,9 +292,12 @@
   fill: #ff6b7a;
 }
 
-/* In lessons the chart sits in the strip under the model. */
+/* The charge graph sits in the strip under the model (lessons, or Explore with the graph on). */
 .aa-page.has-aa-chart {
   --control-space: 228px;
+}
+.aa-page.has-aa-chart.has-aa-control {
+  --control-space: 290px;
 }
 
 .aa-page .topic-control > .aa-lesson-chart {
@@ -282,6 +313,9 @@
 @media (max-width: 899px) {
   .aa-page.has-aa-chart {
     --control-space: 150px;
+  }
+  .aa-page.has-aa-chart.has-aa-control {
+    --control-space: 250px;
   }
   .aa-page .topic-control > .aa-lesson-chart {
     width: min(270px, calc(100vw - 16px));

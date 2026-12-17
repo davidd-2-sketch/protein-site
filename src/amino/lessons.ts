@@ -102,7 +102,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'The smallest one',
         text: {
           simple: 'Glycine’s side chain is just one hydrogen. It is the smallest amino acid.',
-          standard: 'Glycine (Gly, G) is the exception that proves the rule: its R group is a single hydrogen, so its α-carbon carries two H atoms.',
+          standard: 'Glycine (Gly, G) is the simplest: its side chain is just a hydrogen, so its α-carbon carries two H atoms.',
           deep: 'With no side-chain carbon, glycine is very flexible, which is why it often sits in tight turns of a protein chain.',
         },
         view: { amino: 'GLY', pH: 7, sideGlow: true },
@@ -138,7 +138,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Proline is a ring',
         text: {
           simple: 'Proline’s side chain bends back and joins the nitrogen, making a ring. That makes it stiff.',
-          standard: 'In proline the side chain bonds back to the amino nitrogen, forming a five-membered ring. That locks the backbone and puts a kink in protein chains.',
+          standard: 'In proline the side chain bonds back to the amino nitrogen, forming a five-membered ring. That makes it stiff, so it rarely fits inside an α-helix.',
           deep: 'Because its nitrogen is part of a ring, proline’s amino group is a secondary amine. In a protein its nitrogen has no H to donate to a hydrogen bond, one reason proline breaks α-helices.',
         },
         view: { amino: 'PRO', pH: 7, sideGlow: true },
@@ -203,7 +203,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         text: {
           simple: 'Your proteins use only one of the two forms, called “L”. Here it is labeled S, its name in the R/S system.',
           standard:
-            'Proteins are built only from L amino acids. In the R/S (CIP) system, L-alanine is S. The label is worked out from this 3D model and matches PubChem’s name, (2S)-2-aminopropanoic acid.',
+            'Proteins are built only from L amino acids. In the R/S naming system (see the Stereochemistry page), L-alanine is S.',
           deep: 'D/L is the older naming, based on Fischer projections; R/S comes from the CIP priority rules. The two systems are independent, so they don’t always line up, as the next steps show.',
         },
         view: { amino: 'ALA', pH: 7, caGlow: true, rs: true, elements: true },
@@ -229,7 +229,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         text: {
           simple: 'Cysteine is L, like the others, but its R/S name is R. That’s because its sulfur atom is heavy and changes the ranking.',
           standard:
-            'L-cysteine is R, not S. The arrangement in space is the same as every other L amino acid, but the sulfur in –CH₂SH outranks the oxygens of –COOH in the CIP rules, which flips the letter.',
+            'L-cysteine is R, not S. Its groups are arranged in space just like every other L amino acid, but its sulfur is heavier than oxygen, so the side chain ranks higher in the R/S rules and the letter flips.',
           deep: 'At the first point of difference, –CH₂SH has (S, H, H) and –COOH has (O, O, O). Compare the highest atoms first: S (Z = 16) beats O (Z = 8), so the side chain becomes priority 2 instead of 3, and S becomes R. (PubChem: (2R)-2-amino-3-sulfanylpropanoic acid.)',
         },
         view: { amino: 'CYS', pH: 7, caGlow: true, rs: true, elements: true },
@@ -238,7 +238,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Two stereocenters',
         text: {
           simple: 'Threonine has a second stereocenter in its side chain. It still comes in just one natural form.',
-          standard: 'Threonine and isoleucine each have a second stereocenter in the side chain (C3). Nature uses one specific form: L-threonine is (2S,3R) and L-isoleucine is (2S,3S).',
+          standard: 'Threonine and isoleucine have a second stereocenter in their side chains. Proteins use just one form of each: L-threonine is (2S,3R) and L-isoleucine is (2S,3S).',
           deep: 'With two stereocenters there are four possible stereoisomers, but proteins use just this one. Both labels are worked out from the 3D model and match PubChem’s names.',
         },
         view: { amino: 'THR', pH: 7, caGlow: true, rs: true, elements: true, sideGlow: true },
@@ -258,7 +258,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         text: {
           simple: 'In water at pH 7, glycine’s –COOH gives away a proton (−) and its –NH₂ picks one up (+). One plus, one minus: no overall charge.',
           standard:
-            'At neutral pH the carboxyl group is deprotonated (–COO⁻) and the amino group is protonated (–NH₃⁺). A molecule with both charges but no net charge is a zwitterion.',
+            'At neutral pH the carboxyl group loses an H⁺ (–COO⁻, negative) and the amino group gains one (–NH₃⁺, positive). One + and one −: no overall charge. A molecule like this is called a zwitterion.',
           deep: `Glycine’s pKa values are ${pk(GLY.pK1)} (α-COOH) and ${pk(GLY.pK2)} (α-NH₃⁺). At pH 7 the first is far below the pH (proton lost) and the second far above (proton kept).`,
         },
         view: { amino: 'GLY', pH: 7, charges: true, chart: true },
@@ -267,7 +267,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Very acidic: pH 1',
         text: {
           simple: 'At pH 1 there are so many protons around that the –COO⁻ grabs one back. Only the + is left.',
-          standard: 'At pH 1, below both pKa values, both groups hold their protons: –COOH and –NH₃⁺. Net charge +1.',
+          standard: 'At pH 1 there is lots of H⁺ around, so both groups hold on to theirs: –COOH and –NH₃⁺. Overall charge +1.',
           deep: 'Below pKa₁ the cationic form dominates. Follow the red dot on the curve.',
         },
         view: { amino: 'GLY', pH: 1, charges: true, chart: true },
@@ -276,7 +276,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Very basic: pH 13',
         text: {
           simple: 'At pH 13 protons are scarce, so the –NH₃⁺ lets its extra proton go. Only the − is left.',
-          standard: 'At pH 13, above both pKa values, both groups have lost their protons: –COO⁻ and –NH₂. Net charge −1.',
+          standard: 'At pH 13 H⁺ is scarce, so both groups give theirs up: –COO⁻ and –NH₂. Overall charge −1.',
           deep: 'Above pKa₂ the anionic form dominates.',
         },
         view: { amino: 'GLY', pH: 13, charges: true, chart: true },
@@ -285,8 +285,8 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'The pKa rule',
         text: {
           simple: 'Each group has a number called its pKa. If the pH is below it, the group keeps its proton; above it, the group loses it. Right at the pKa, half and half.',
-          standard: `A group’s [[pKa]] is the pH where it is half protonated. Below the pKa it is mostly protonated; above, mostly not. Henderson–Hasselbalch: pH = pKa + log([A⁻]/[HA]).`,
-          deep: 'One pH unit past the pKa, the ratio is 10 : 1; two units, 100 : 1. That’s why the curve changes steeply near each pKa (dashed lines) and is flat in between.',
+          standard: `Each group has a [[pKa]]: the pH where it is half on, half off. Below its pKa a group keeps its H⁺; above it, the group lets go. Here the pH sits right at the amino group’s pKa, ${pk(GLY.pK2)}.`,
+          deep: 'Henderson–Hasselbalch: pH = pKa + log([A⁻]/[HA]). One pH unit past the pKa, the ratio is 10 : 1; two units, 100 : 1. That’s why the curve changes steeply near each pKa (dashed lines) and is flat in between.',
         },
         view: { amino: 'GLY', pH: GLY.pK2, charges: true, chart: true },
         quiz: {
@@ -301,7 +301,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Histidine: right in between',
         text: {
           simple: 'Histidine’s side chain has a pKa close to body pH. So it can switch between charged and uncharged easily.',
-          standard: `Histidine’s side-chain pKa is ${pk(HIS.pKR!)}, close to body pH 7.4. At 7.4 it is mostly neutral, but a small change in pH (or nearby charges) flips it. Answer below to see it at pH 5.5.`,
+          standard: `Histidine’s side-chain pKa is ${pk(HIS.pKR!)}, not far from body pH 7.4. At 7.4 it is mostly neutral, but a small change in pH (or nearby charges) flips it. Answer below to see it at pH 5.5.`,
           deep: 'Because it can give or take a proton near neutral pH, histidine often works as an acid or base in enzyme active sites, like His57 in chymotrypsin (see the Enzymes page). Inside a protein its pKa can shift from the free value.',
         },
         view: { amino: 'HIS', pH: 7.4, charges: true, chart: true, sideGlow: true },
@@ -328,7 +328,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Zero net charge',
         text: {
           simple: 'The pI is the pH where the + and − charges balance out exactly. On the curve, it is where the line crosses zero.',
-          standard: `The isoelectric point (pI) is the pH where the average net charge is zero. For glycine, average the two pKa values: (${pk(GLY.pK1)} + ${pk(GLY.pK2)}) ÷ 2 = ${pI('GLY')}.`,
+          standard: `The isoelectric point (pI) is the pH where the overall charge is zero. For glycine it is halfway between its two pKa values: (${pk(GLY.pK1)} + ${pk(GLY.pK2)}) ÷ 2 = ${pI('GLY')}.`,
           deep: 'For an amino acid with two ionizable groups, the neutral zwitterion is most abundant exactly halfway between the two pKa values, in log terms.',
         },
         view: { amino: 'GLY', pH: Number(pI('GLY')), charges: true, chart: true },
@@ -337,7 +337,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Acidic side chain: aspartate',
         text: {
           simple: 'Aspartate has an extra group that can be negative, so its pI is low: it has to be very acidic to cancel the extra −.',
-          standard: `With three groups, average the two pKa values on either side of the neutral form. For Asp, that’s the α-carboxyl and the side chain: (${pk(ASP.pK1)} + ${pk(ASP.pKR!)}) ÷ 2 = ${pI('ASP')}.`,
+          standard: `Aspartate has a third group that can turn negative. Average the two pKa values on either side of the neutral form, here the carboxyl group and the side chain: (${pk(ASP.pK1)} + ${pk(ASP.pKR!)}) ÷ 2 = ${pI('ASP')}.`,
           deep: 'Write the forms from most to least protonated: +1 → 0 → −1 → −2. The neutral form sits between pK₁ and pK_R, so those two are averaged.',
         },
         view: { amino: 'ASP', pH: Number(pI('ASP')), charges: true, chart: true },
@@ -346,7 +346,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Basic side chain: lysine',
         text: {
           simple: 'Lysine has an extra group that can be positive, so its pI is high.',
-          standard: `For Lys the neutral form sits between the α-amino and the side-chain pKa: (${pk(LYS.pK2)} + ${pk(LYS.pKR!)}) ÷ 2 = ${pI('LYS')}.`,
+          standard: `For lysine the neutral form sits between the amino group and the side chain: (${pk(LYS.pK2)} + ${pk(LYS.pKR!)}) ÷ 2 = ${pI('LYS')}.`,
           deep: 'Forms: +2 → +1 → 0 → −1. Neutral lies between pK₂ and pK_R.',
         },
         view: { amino: 'LYS', pH: Number(pI('LYS')), charges: true, chart: true },
@@ -355,7 +355,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Your turn: histidine',
         text: {
           simple: 'Histidine is basic, like lysine. Which two numbers would you average?',
-          standard: `Histidine’s pKa values are ${pk(HIS.pK1)} (α-COOH), ${pk(HIS.pKR!)} (side chain) and ${pk(HIS.pK2)} (α-NH₃⁺). Find the two on either side of the neutral form.`,
+          standard: `Histidine’s pKa values are ${pk(HIS.pK1)} (carboxyl group), ${pk(HIS.pKR!)} (side chain) and ${pk(HIS.pK2)} (amino group). Find the two on either side of the neutral form.`,
           deep: 'Order them: +2 (below 1.80) → +1 → 0 → −1. Which pKa values bracket 0?',
         },
         view: { amino: 'HIS', pH: 7, charges: true, chart: true },

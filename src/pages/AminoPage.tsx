@@ -21,7 +21,7 @@ import type { Depth } from '../lessons/types'
 import { useLessons } from '../lessons/useLessons'
 import AminoLabels from '../amino/AminoLabels'
 import { AminoScene, FAMILY_COLOR } from '../amino/AminoScene'
-import { AMINO, aminoByThree, FAMILY_LABEL, FAMILY_ORDER, fmt2, fmtCharge, fmtPH, groups, majorForm, netCharge, pIShortcut, short } from '../amino/data'
+import { AMINO, aminoByThree, FAMILY_LABEL, FAMILY_ORDER, fmt2, fmtCharge, fmtPH, groups, netCharge, pIShortcut, short, SIDE_DESC, type IonGroup } from '../amino/data'
 import { formAt, neutralForm, type AminoForm } from '../amino/forms'
 import { AMINO_LESSONS, type AminoInput, type AminoLessonView } from '../amino/lessons'
 import TitrationChart from '../amino/TitrationChart'
@@ -29,7 +29,20 @@ import './AminoPage.css'
 
 /** Shown while the lesson list is open. */
 const COVER: AminoLessonView = { amino: 'ALA', pH: 7, sideGlow: true, charges: true }
-const PRESETS = [1, 7.4, 13]
+const PRESETS = [
+  { pH: 1, label: 'Acidic' },
+  { pH: 7.4, label: 'Body' },
+  { pH: 13, label: 'Basic' },
+]
+const PART_NAME = { 'alpha-carboxyl': 'Carboxyl group', 'alpha-amino': 'Amino group', side: 'Side chain' } as const
+
+/** A group's state at this pH, in plain words. Within 0.3 of its pKa, it is about half and half. */
+function groupState(g: IonGroup, pH: number): { sign: 'plus' | 'minus' | 'zero' | 'half'; text: string } {
+  if (Math.abs(pH - g.pKa) < 0.3) return { sign: 'half', text: 'about half have their H⁺' }
+  const holds = pH < g.pKa
+  if (g.kind === 'base') return holds ? { sign: 'plus', text: 'holds an extra H⁺' } : { sign: 'zero', text: 'has let go of its extra H⁺' }
+  return holds ? { sign: 'zero', text: 'keeps its H⁺' } : { sign: 'minus', text: 'has lost its H⁺' }
+}
 
 export default function AminoPage() {
   const [mode, setMode] = useStoredState<'lessons' | 'explore'>('ps.amino.mode', 'lessons')
@@ -45,7 +58,7 @@ export default function AminoPage() {
   const [pH, setPH] = useState(7.4)
   const [sideGlow, setSideGlow] = useState(true)
   const [charges, setCharges] = useState(true)
-  const [elements, setElements] = useState(false)
+  const [graph, setGraph] = useState(false)
   const [rs, setRs] = useState(false)
   const [spin, setSpin] = useState(false)
 
@@ -81,8 +94,8 @@ export default function AminoPage() {
             rs: !!lessonView.rs,
             parts: !!lessonView.parts,
           }
-        : { form, poseKey: amino.three, family: amino.family, sideGlow, charges, elements, rs },
-    [inLessons, form, amino, lessonView, sideGlow, charges, elements, rs],
+        : { form, poseKey: amino.three, family: amino.family, sideGlow, charges, rs },
+    [inLessons, form, amino, lessonView, sideGlow, charges, rs],
   )
   useEffect(() => scene?.setView(view), [scene, view])
   useEffect(() => scene?.stage.setAutoRotate(spin), [scene, spin])
@@ -101,8 +114,10 @@ export default function AminoPage() {
   }
 
   const q = netCharge(amino, shownPH)
+  // A whole number unless some group is near its pKa; then the average, to one decimal.
+  const unsure = groups(amino).some((g) => Math.abs(shownPH - g.pKa) < 0.3)
+  const chargeText = unsure ? `${fmtCharge(q, 1)} on average` : fmtCharge(Math.round(q))
   const pI = pIShortcut(amino)
-  const major = majorForm(amino, shownPH)
   const caption = `${amino.name} (${short(amino)}, ${amino.one}) · pH ${fmtPH(shownPH)}`
 
   const panel = inLessons ? (
@@ -137,48 +152,45 @@ export default function AminoPage() {
         </p>
       </header>
 
+      <p className="aa-blurb">Side chain: {SIDE_DESC[amino.three]}.</p>
+
       <dl className="aa-facts">
         <div>
-          <dt>Net charge at pH {fmtPH(pH)}</dt>
-          <dd className="mono">
-            {fmtCharge(q, 2)} <span className="aa-dim">(average)</span>
+          <dt>Overall charge at pH {fmtPH(pH)}</dt>
+          <dd>
+            <strong className="mono">{chargeText}</strong>
           </dd>
         </div>
         <div>
-          <dt>Isoelectric point (pI)</dt>
-          <dd className="mono">
-            {fmt2(pI.pI)} <span className="aa-dim">= ({pI.pair[0].toFixed(2)} + {pI.pair[1].toFixed(2)}) ÷ 2</span>
+          <dt>No overall charge at</dt>
+          <dd>
+            <button className="aa-link" onClick={() => setPH(Number(fmt2(pI.pI)))}>
+              pH {fmt2(pI.pI)} <span className="aa-dim">(its pI)</span>
+            </button>
           </dd>
         </div>
       </dl>
 
-      <table className="aa-groups">
-        <caption className="sr-only">Ionizable groups at pH {fmtPH(pH)}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Group</th>
-            <th scope="col">pKa</th>
-            <th scope="col">At pH {fmtPH(pH)}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className="aa-parts">
+        <p className="aa-group-name">At pH {fmtPH(pH)}</p>
+        <ul>
           {groups(amino).map((g) => {
-            const on = g.where === 'alpha-carboxyl' ? major.carboxylH : g.where === 'alpha-amino' ? major.aminoH : major.sideH
-            const charge = g.kind === 'base' ? (on ? '+' : '0') : on ? '0' : '−'
+            const st = groupState(g, pH)
             return (
-              <tr key={g.name}>
-                <td>{g.name}</td>
-                <td className="mono">{g.pKa.toFixed(2)}</td>
-                <td>
-                  {on ? 'has its H⁺' : 'lost its H⁺'} <span className={`aa-q is-${charge === '+' ? 'plus' : charge === '−' ? 'minus' : 'zero'}`}>{charge}</span>
-                </td>
-              </tr>
+              <li key={g.name}>
+                <span className={`aa-q is-${st.sign}`} aria-hidden="true">
+                  {st.sign === 'plus' ? '+' : st.sign === 'minus' ? '−' : st.sign === 'half' ? '±' : '0'}
+                </span>
+                <span>
+                  <strong>{PART_NAME[g.where]}</strong> {st.text}
+                  <span className="aa-dim"> · pKa {g.pKa.toFixed(2)}</span>
+                </span>
+              </li>
             )
           })}
-        </tbody>
-      </table>
-
-      <TitrationChart amino={amino} pH={pH} />
+        </ul>
+        <p className="aa-hint">Each group lets go of its H⁺ when the pH rises above its pKa.</p>
+      </div>
 
       {FAMILY_ORDER.map((fam) => (
         <div key={fam} className="aa-group">
@@ -201,43 +213,44 @@ export default function AminoPage() {
       </Link>
 
       <p className="lesson-note">
-        3D shapes are PubChem’s computed models (CID {amino.model.cid}); the hydrogens that come and go with pH are placed by
-        geometry. Charges on –COO⁻, Arg and His are really shared over two or three atoms (resonance); one atom is marked. pKa
-        values are for the free amino acid, from one standard table (Dawson et al., 1986, as given in Voet &amp; Voet). Other
-        textbooks list values a few tenths different.
+        Shapes: PubChem’s computed models (CID {amino.model.cid}). pKa values: one standard table (Dawson et al., 1986);
+        textbooks differ by a few tenths.
       </p>
     </section>
   )
 
-  // In lessons the chart sits under the model (in the control strip), so it never covers it.
-  const lessonChart = inLessons && !!lessonView.chart
-  const control = lessonChart ? (
+  // The charge graph sits under the model (in the control strip), so it never covers it.
+  const showChart = inLessons ? !!lessonView.chart : graph
+  const chart = showChart ? (
     <div className="aa-lesson-chart">
       <TitrationChart amino={amino} pH={shownPH} compact />
     </div>
-  ) : !inLessons ? (
-    <div className="aa-control is-bare" role="group" aria-label="pH">
-      <label className="aa-ph">
-        <span className="aa-ph-name">pH</span>
-        <input type="range" min={0} max={14} step={0.1} value={pH} onChange={(e) => setPH(Number(e.target.value))} aria-valuetext={`pH ${fmtPH(pH)}`} />
-        <span className="aa-ph-value mono">{fmtPH(pH)}</span>
-      </label>
-      <div className="aa-presets">
-        {PRESETS.map((p) => (
-          <button key={p} className={`chip ${Math.abs(pH - p) < 0.05 ? 'is-active' : ''}`} onClick={() => setPH(p)}>
-            {p === 7.4 ? '7.4 (body)' : p}
-          </button>
-        ))}
-        <button className={`chip ${Math.abs(pH - pI.pI) < 0.05 ? 'is-active' : ''}`} onClick={() => setPH(Math.round(pI.pI * 10) / 10)}>
-          pI
-        </button>
+  ) : null
+  const control = inLessons ? (
+    (chart ?? undefined)
+  ) : (
+    <>
+      {chart}
+      <div className="aa-control is-bare" role="group" aria-label="pH">
+        <label className="aa-ph">
+          <span className="aa-ph-name">pH</span>
+          <input type="range" min={0} max={14} step={0.1} value={pH} onChange={(e) => setPH(Number(e.target.value))} aria-valuetext={`pH ${fmtPH(pH)}`} />
+          <span className="aa-ph-value mono">{fmtPH(pH)}</span>
+        </label>
+        <div className="aa-presets">
+          {PRESETS.map((p) => (
+            <button key={p.pH} className={`chip ${Math.abs(pH - p.pH) < 0.05 ? 'is-active' : ''}`} onClick={() => setPH(p.pH)}>
+              {p.label}
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
-  ) : undefined
+    </>
+  )
 
   return (
     <TopicLayout
-      className={`aa-page ${!inLessons ? 'has-aa-control' : lessonChart ? 'has-aa-chart' : ''}`}
+      className={`aa-page ${!inLessons ? 'has-aa-control' : ''} ${showChart ? 'has-aa-chart' : ''}`}
       panel={panel}
       label={{ kind: 'illustrative', name: caption, source: 'computed 3D shape from PubChem' }}
       options={
@@ -246,8 +259,8 @@ export default function AminoPage() {
             <>
               <Toggle label="Side-chain glow" on={sideGlow} onChange={setSideGlow} />
               <Toggle label="Charges" on={charges} onChange={setCharges} />
-              <Toggle label="Element symbols" on={elements} onChange={setElements} />
-              <Toggle label="R/S at the α-carbon" on={rs} onChange={setRs} />
+              <Toggle label="R/S label" on={rs} onChange={setRs} />
+              <Toggle label="Charge graph" on={graph} onChange={setGraph} />
             </>
           )}
           <Toggle label="Spin" on={spin} onChange={setSpin} />

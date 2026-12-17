@@ -26,7 +26,7 @@ export default function TitrationChart({ amino, pH, compact = false }: { amino: 
   return (
     <figure className={`aa-chart ${compact ? 'is-compact' : ''}`}>
       <figcaption className="aa-chart-head">
-        <span>Net charge vs pH</span>
+        <span>Overall charge vs pH</span>
         <span className="tag tag-illustrative">Calculated from pKa values</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Net charge of ${amino.name} from pH 0 to 14. Isoelectric point ${fmt2(pI)}. At pH ${fmtPH(pH)} the average charge is ${fmtCharge(q, 2)}.`}>

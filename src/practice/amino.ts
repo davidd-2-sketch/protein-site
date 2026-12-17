@@ -15,11 +15,13 @@
     aapi      isoelectric point (pKa values given)
     aafact    key ideas (chirality, L = S except Cys, zwitterions, pI, His, Pro, Cys, pKa rule)
 */
-import { AMINO, aminoByThree, FAMILY_LABEL, fmt2, fmtCharge, fmtPH, groups, majorCharge, pIShortcut, short, type AminoAcid } from '../amino/data'
+import { AMINO, aminoByThree, FAMILY_LABEL, SIDE_DESC, fmt2, fmtCharge, fmtPH, groups, majorCharge, pIShortcut, short, type AminoAcid } from '../amino/data'
 import { PLAIN_SIDE_CHAIN } from '../protein/aminoAcids'
 import type { Skill } from './more'
 import type { Question } from './questions'
 import { pick, shuffle, someWrong, withChoices } from './util'
+
+export { SIDE_DESC }
 
 /** What an amino-acid card shows. pH null = the uncharged molecule (–NH₂, –COOH). */
 export interface AminoVisual {
@@ -41,29 +43,6 @@ const review = (lessonId: LessonId) => ({ module: 'amino' as const, lessonId, la
 const THREES = AMINO.map((a) => a.three)
 const nameOf = (a: AminoAcid) => `${a.name} (${short(a)}, ${a.one})`
 
-/** What each side chain looks like (checked against the 3D models in tests/aminoPractice.test.ts). */
-export const SIDE_DESC: Record<string, string> = {
-  GLY: 'just a hydrogen',
-  ALA: 'a methyl group, –CH₃',
-  VAL: 'three carbons, branched right at the first one',
-  LEU: 'four carbons, branched at the second one',
-  ILE: 'four carbons, branched at the first one (a second stereocenter)',
-  MET: 'a chain with a sulfur partway along: –CH₂CH₂–S–CH₃',
-  PRO: 'a ring: the side chain bonds back to the backbone nitrogen',
-  PHE: '–CH₂– and a benzene ring',
-  TYR: 'a benzene ring with an –OH at the far end',
-  TRP: 'two fused rings, one of them holding an N–H (indole)',
-  SER: '–CH₂OH',
-  THR: '–CH(OH)CH₃ (a second stereocenter)',
-  CYS: '–CH₂SH, a thiol',
-  ASN: 'an amide: –CH₂C(=O)NH₂',
-  GLN: 'an amide one carbon longer: –CH₂CH₂C(=O)NH₂',
-  ASP: 'a carboxylic acid: –CH₂COOH',
-  GLU: 'a carboxylic acid one carbon longer: –CH₂CH₂COOH',
-  LYS: 'four CH₂ groups ending in an amino group',
-  ARG: 'three CH₂ groups and a guanidino group (three nitrogens)',
-  HIS: 'an imidazole: a five-membered ring with two nitrogens',
-}
 
 /* ---------------------------------------------------------------- side-chain family */
 const FAMILY_HINT = 'Only carbons and hydrogens? Nonpolar. A flat ring? Aromatic. An –OH, –SH or amide? Polar. A second –COOH? Acidic. An extra nitrogen group that can hold H⁺? Basic.'
@@ -90,7 +69,8 @@ function identify(three: string): Question {
   const a = aminoByThree(three)
   const same = AMINO.filter((b) => b.family === a.family && b !== a)
   const others = shuffle(AMINO.filter((b) => b.family !== a.family))
-  const wrong = [...shuffle(same), ...others].slice(0, 3).map((b) => b.name)
+  // One look-alike from the same family, two from other families.
+  const wrong = [...shuffle(same).slice(0, 1), ...others].slice(0, 3).map((b) => b.name)
   const { choices, answer } = withChoices(a.name, wrong)
   return {
     id: `aaid:${three}`,
@@ -145,7 +125,7 @@ function code(three: string, dir: 'one' | 'name'): Question {
 }
 
 /* ---------------------------------------------------------------- charge at a pH */
-const GROUP_SHORT: Record<string, string> = { 'alpha-carboxyl': 'α-COOH', 'alpha-amino': 'α-NH₃⁺', side: 'side chain' }
+const GROUP_SHORT: Record<string, string> = { 'alpha-carboxyl': 'carboxyl group', 'alpha-amino': 'amino group', side: 'side chain' }
 const pkaList = (a: AminoAcid) => groups(a).map((g) => `${GROUP_SHORT[g.where]} ${g.pKa.toFixed(2)}`).join(', ')
 /** pH values for charge cards: at least one unit from every pKa, so the answer is clear-cut. */
 export const CHARGE_PHS = [1, 3, 5, 7.4, 11, 13]
@@ -160,17 +140,17 @@ function charge(three: string, pH: number): Question {
   const steps = groups(a).map((g) => {
     const below = pH < g.pKa
     const part = g.kind === 'base' ? (below ? '+1' : '0') : below ? '0' : '−1'
-    return `${GROUP_SHORT[g.where]} (${g.pKa.toFixed(2)}) is ${below ? 'above' : 'below'} the pH, so it ${below ? 'keeps' : 'has lost'} its H⁺: ${part}`
+    return `${GROUP_SHORT[g.where][0].toUpperCase()}${GROUP_SHORT[g.where].slice(1)} (pKa ${g.pKa.toFixed(2)}): ${below ? 'keeps' : 'has lost'} its H⁺, ${part}`
   })
   return {
     id: `aacharge:${three}:${pH}`,
     topic: 'amino',
     visual: { kind: 'amino3d', three, pH: null, after: { pH } },
-    question: `What is the net charge of ${a.name.toLowerCase()} at pH ${fmtPH(pH)}? Its pKa values: ${pkaList(a)}.`,
+    question: `What is the overall charge of ${a.name.toLowerCase()} at pH ${fmtPH(pH)}? pKa values: ${pkaList(a)}.`,
     choices,
     answer,
-    explain: `${steps.join('; ')}. Net charge ${fmtCharge(q)}. Now showing that form.`,
-    hint: 'Take each group in turn. pH below its pKa: it keeps its H⁺ (–COOH is 0, –NH₃⁺ is +1). pH above: it loses it (–COO⁻ is −1, –NH₂ is 0).',
+    explain: `${steps.join('. ')}. Add them up: ${fmtCharge(q)}. Now showing that form.`,
+    hint: 'Go group by group. If the pH is above its pKa, the group has lost its H⁺: a carboxyl turns −, an amino group turns neutral. Below, it keeps it: carboxyl neutral, amino group +.',
     review: review('charges'),
   }
 }
@@ -193,11 +173,11 @@ function isoelectric(three: string): Question {
     id: `aapi:${three}`,
     topic: 'amino',
     visual: { kind: 'amino3d', three, pH: null, after: { pH: Number(correct) } },
-    question: `What is the isoelectric point (pI) of ${a.name.toLowerCase()}? Its pKa values: ${pkaList(a)}.`,
+    question: `At what pH does ${a.name.toLowerCase()} have no overall charge (its isoelectric point, pI)? pKa values: ${pkaList(a)}.`,
     choices,
     answer,
     explain: `As protons come off, the charge goes ${ladder.join(' → ')}. The neutral form sits between pKa ${pair[0].toFixed(2)} and ${pair[1].toFixed(2)}, so pI = (${pair[0].toFixed(2)} + ${pair[1].toFixed(2)}) ÷ 2 = ${correct}. Now showing pH ${correct}.`,
-    hint: 'List the forms from most to least protonated and find the neutral one. Average the two pKa values on either side of it.',
+    hint: 'Start very acidic, where every group holds its H⁺, and let them go one at a time, lowest pKa first. Average the two pKa values on either side of the moment the charge is 0.',
     review: review('isoelectric'),
   }
 }
@@ -274,11 +254,11 @@ export const AMINO_FACTS: Fact[] = [
     visual: { kind: 'amino3d', three: 'MET', pH: null, sideGlow: true, elements: true, after: { three: 'CYS' } },
   },
   {
-    q: 'Aspartate’s side chain has pKa 3.90. At pH 6, what state is that group mostly in?',
-    a: 'Lost its H⁺ (–COO⁻), about 100 to 1',
-    wrong: ['Holding its H⁺ (–COOH), about 100 to 1', 'Exactly half and half', 'Lost its H⁺, but only about 2 to 1'],
-    explain: 'pH 6 is about 2 units above the pKa, so by Henderson–Hasselbalch the ratio [COO⁻]/[COOH] is about 10² = 100 to 1. Now showing aspartate at pH 6.',
-    hint: 'Each pH unit past the pKa multiplies the ratio by 10.',
+    q: 'Aspartate’s side chain has pKa 3.90. At pH 6, has that group mostly kept or lost its H⁺?',
+    a: 'Mostly lost it (–COO⁻, negative)',
+    wrong: ['Mostly kept it (–COOH, neutral)', 'Exactly half and half', 'It never had an H⁺ to lose'],
+    explain: 'pH 6 is above the pKa (3.90), so the group has mostly lost its H⁺. In fact about 100 lose it for every 1 that keeps it, because it is about 2 pH units past the pKa. Now showing aspartate at pH 6.',
+    hint: 'Is the pH above or below the pKa?',
     lesson: 'charges',
     visual: { kind: 'amino3d', three: 'ASP', pH: null, after: { pH: 6 } },
   },

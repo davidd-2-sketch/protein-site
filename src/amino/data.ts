@@ -169,3 +169,27 @@ export const fmtCharge = (q: number, digits = 0) => {
   if (Number(s) === 0) return digits ? (0).toFixed(digits) : '0'
   return (q > 0 ? '+' : '−') + s
 }
+
+/** What each side chain looks like (checked against the 3D models in tests/aminoPractice.test.ts). */
+export const SIDE_DESC: Record<string, string> = {
+  GLY: 'just a hydrogen',
+  ALA: 'a methyl group, –CH₃',
+  VAL: 'three carbons, branched right at the first one',
+  LEU: 'four carbons, branched at the second one',
+  ILE: 'four carbons, branched at the first one (a second stereocenter)',
+  MET: 'a chain with a sulfur partway along: –CH₂CH₂–S–CH₃',
+  PRO: 'a ring: the side chain bonds back to the backbone nitrogen',
+  PHE: '–CH₂– and a benzene ring',
+  TYR: 'a benzene ring with an –OH at the far end',
+  TRP: 'two fused rings, one of them holding an N–H (indole)',
+  SER: '–CH₂OH',
+  THR: '–CH(OH)CH₃ (a second stereocenter)',
+  CYS: '–CH₂SH, a thiol',
+  ASN: 'an amide: –CH₂C(=O)NH₂',
+  GLN: 'an amide one carbon longer: –CH₂CH₂C(=O)NH₂',
+  ASP: 'a carboxylic acid: –CH₂COOH',
+  GLU: 'a carboxylic acid one carbon longer: –CH₂CH₂COOH',
+  LYS: 'four CH₂ groups ending in an amino group',
+  ARG: 'three CH₂ groups and a guanidino group (three nitrogens)',
+  HIS: 'an imidazole: a five-membered ring with two nitrogens',
+}
