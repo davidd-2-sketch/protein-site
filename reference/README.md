@@ -207,3 +207,31 @@ Verified 2026-11-30:
   with numbers in two sources. Ring cards: E2 needs the leaving group axial; cis-1-bromo-4-tert-
   butylcyclohexane (Br axial) eliminates much faster than trans (Br equatorial, locked) — MSU
   Virtual Textbook and LibreTexts §11.9 (no rate ratio quoted for this pair, so none is given).
+
+## Proteins practice cards (`src/practice/protein.ts`)
+
+Checked 2026-12-16. Residue identities, chain lengths (α 141, β 146) and every side-chain card
+are read from `4hhb.cif` by `tests/proteinPractice.test.ts`. Side-chain classes follow
+Lehninger (see `src/protein/aminoAcids.ts`). Function and structure facts were checked against:
+
+- LibreTexts, *Hemoglobin and Allosteric Regulation* (Roosevelt Univ. BCHM 355/455):
+  two α + two β chains, one heme each; O₂ binds Fe²⁺, oxidized Fe³⁺ form = methemoglobin;
+  sigmoidal Hb curve (cooperativity) vs hyperbolic myoglobin; deoxy = T, oxy = R, O₂ binding
+  drives T → R; H⁺ (His146β–Asp94β salt bridge) and CO₂ (carbamate at the N-termini) stabilize T
+  and lower O₂ affinity (Bohr effect); 2,3-BPG binds the central cavity between the β chains
+  (His2, Lys82, His143) and is pushed out on oxygenation; proximal His bonds the iron, distal His
+  sits on the far side of the heme without bonding it. Fetal Hb has higher O₂ affinity.
+  https://bio.libretexts.org/Courses/Roosevelt_University/BCHM_355_455_Biochemistry_(Roosevelt_University)/02:_Unit_2_-_Enzymes/2.04:_Enzyme_Allostery/2.4.02:_Hemoglobin_and_Allosteric_Regulation
+- LibreTexts, *Biochemistry Free and Easy* (Ahern & Rajagopal) §3.3: 2,3-BPG favors the T state;
+  fetal hemoglobin binds 2,3-BPG poorly and so stays in the R state more (only source found for
+  the "why" of fetal Hb's higher affinity; it is the standard textbook explanation).
+- LibreTexts, *General Biology* (Boundless) §3.3C: levels of protein structure (primary to
+  quaternary); α-helix is right-handed; hydrophobic side chains mostly inside; sickle cell =
+  β-chain glutamate → valine.
+- LibreTexts, *Fundamentals of Biochemistry* (Jakubowski & Flatt) §4.2: α-helix C=O(i)···H–N(i+4),
+  3.6 residues per turn (5.4 Å pitch).
+- LibreTexts, *The Structure of Proteins*: a peptide bond forms with loss of water.
+
+Left out on purpose (no source found in this check): peptide-bond planarity / partial
+double-bond character, and "Fe³⁺ cannot bind O₂". The distal histidine card says only that it
+sits next to the O₂ site, not that it hydrogen-bonds O₂.

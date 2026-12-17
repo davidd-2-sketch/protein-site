@@ -56,7 +56,7 @@ export const COURSES: Course[] = [
     name: 'Biochem',
     blurb: 'The molecules of life, from real lab data.',
     topics: [
-      { to: '/protein', icon: 'protein', title: 'Proteins', desc: 'Build hemoglobin, from one amino acid to four chains.' },
+      { to: '/protein', icon: 'protein', title: 'Proteins', desc: 'Build hemoglobin, from one amino acid to four chains.', practice: 'protein' },
       { to: '/enzymes', icon: 'enzymes', title: 'Enzymes', desc: 'How enzymes grab a molecule and speed up a reaction.', practice: 'enzymes' },
     ],
   },

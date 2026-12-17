@@ -10,6 +10,7 @@ import '../pages/EnzymesPage.css'
 
 // The 3D enzyme stage pulls in the Mol* viewer, so it loads only when an enzyme structure question appears.
 const EnzymePracticeStage = lazy(() => import('../enzymes/EnzymePracticeStage'))
+const HemoPracticeStage = lazy(() => import('../protein/HemoPracticeStage'))
 import AxisLabels from '../orbitals/AxisLabels'
 import { OrbitalScene } from '../orbitals/OrbitalScene'
 import ReactionLabels from '../reactions/ReactionLabels'
@@ -97,6 +98,12 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
       return (
         <Suspense fallback={<p className="practice-busy">Loading the enzyme…</p>}>
           <EnzymePracticeStage structure={visual.structure} after={visual.after} highlight={visual.highlight} revealed={revealed} />
+        </Suspense>
+      )
+    case 'hemo3d':
+      return (
+        <Suspense fallback={<p className="practice-busy">Loading hemoglobin…</p>}>
+          <HemoPracticeStage visual={visual} revealed={revealed} />
         </Suspense>
       )
   }

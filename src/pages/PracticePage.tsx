@@ -40,7 +40,7 @@ const IDLE = { kind: 'vsepr' as const, before: idealState(4, 0), after: idealSta
 const GROUPS: { name: string; topics: Topic[] }[] = [
   { name: 'General Chem', topics: ['lewis', 'shapes', 'orbitals', 'mo', 'polarity', 'trends'] },
   { name: 'Organic', topics: ['stereo', 'conform', 'reactions'] },
-  { name: 'Biochem', topics: ['enzymes'] },
+  { name: 'Biochem', topics: ['protein', 'enzymes'] },
 ]
 
 /** The honesty label for a card's visual. It never gives the answer away. */
@@ -66,6 +66,8 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
       return visual.fischer ? null : { kind: 'illustrative', name: '3D model', source: 'ideal bond angles' }
     case 'enzyme3d':
       return { kind: 'experimental', name: 'Enzyme', source: <span className="mono">PDB {STRUCTURES[revealed && visual.after ? visual.after : visual.structure].pdb}</span> }
+    case 'hemo3d':
+      return { kind: 'experimental', name: 'Hemoglobin', source: <span className="mono">PDB 4HHB</span> }
     default:
       return null // charts carry their own "Schematic" / "Example numbers" tag
   }
@@ -74,7 +76,7 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
 export default function PracticePage() {
   const [params] = useSearchParams()
   const linkedTopic = TOPICS.find((t) => t.id === params.get('topic'))?.id
-  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'conform', 'reactions', 'polarity', 'enzymes'])
+  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'conform', 'reactions', 'polarity', 'protein', 'enzymes'])
   /** Arriving from a "Practice this topic" link: just that topic, until the student changes it. */
   const [linked, setLinked] = useState<Topic[] | null>(linkedTopic ? [linkedTopic] : null)
   const topics = linked ?? savedTopics
