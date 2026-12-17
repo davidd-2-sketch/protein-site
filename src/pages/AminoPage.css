@@ -1,0 +1,290 @@
+/* AminoPage.css — the Amino acids page (Explore panel, pH control, charge chart). */
+
+/* ---------- Explore panel ---------- */
+.aa-title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-heading);
+  line-height: var(--lh-tight);
+}
+
+.aa-family,
+.aa-group-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: var(--fs-small);
+}
+
+.aa-group-name {
+  margin-top: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-medium);
+}
+
+.aa-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.aa-facts {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.aa-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+}
+
+.aa-facts dt {
+  color: var(--text-dim);
+}
+
+.aa-facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.aa-dim {
+  color: var(--text-faint);
+}
+
+.aa-groups {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.aa-groups th {
+  padding: 0 0 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-medium);
+  text-align: left;
+}
+
+.aa-groups td {
+  padding: 6px 8px 6px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  vertical-align: middle;
+}
+
+.aa-groups td:first-child {
+  color: var(--text);
+}
+
+.aa-q {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 50%;
+  font: 700 12px/1 var(--font-sans);
+  color: #fff;
+}
+.aa-q.is-plus {
+  background: #2f6fd6;
+}
+.aa-q.is-minus {
+  background: #c23b4e;
+}
+.aa-q.is-zero {
+  background: var(--bg-3);
+  color: var(--text-dim);
+}
+
+.aa-group {
+  display: grid;
+  gap: 6px;
+}
+
+.aa-chips,
+.aa-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Chips styled here too, so the page looks right even if it is the first one opened. */
+.aa-page .chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(7, 8, 22, 0.45);
+  color: var(--text-dim);
+  font: 500 13.5px/1 var(--font-sans);
+  cursor: pointer;
+}
+.aa-page .chip:hover {
+  color: var(--text);
+  border-color: rgba(168, 176, 255, 0.35);
+}
+.aa-page .chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.aa-practice {
+  justify-self: start;
+}
+
+/* ---------- the pH control under the model ---------- */
+.aa-page.has-aa-control {
+  --control-space: 76px;
+}
+
+.aa-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: rgba(13, 14, 39, 0.86);
+  backdrop-filter: blur(8px);
+}
+
+.aa-ph {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aa-ph-name {
+  color: var(--text-dim);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.aa-ph input[type='range'] {
+  width: 220px;
+  accent-color: var(--accent);
+}
+
+.aa-ph-value {
+  min-width: 34px;
+  color: var(--text);
+  font-size: 18px;
+  text-align: right;
+}
+
+.aa-presets .chip {
+  height: 30px;
+  padding: 0 10px;
+}
+
+/* ---------- the charge-vs-pH chart ---------- */
+.aa-chart {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.aa-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+}
+
+.aa-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.aa-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.aa-axis-zero {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.aa-tick,
+.aa-axis-label {
+  fill: var(--text-faint);
+  font: 500 12px var(--font-sans);
+}
+.aa-pka {
+  stroke: rgba(255, 210, 122, 0.45);
+  stroke-dasharray: 3 4;
+}
+.aa-pka-label {
+  fill: #ffd27a;
+  font: 600 11px var(--font-mono, var(--font-sans));
+}
+.aa-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.aa-pi {
+  fill: var(--bg-1, #0b0c1f);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.aa-pi-label {
+  fill: var(--accent);
+  font: 600 12px var(--font-sans);
+}
+.aa-now {
+  stroke: #ff8a9a;
+  stroke-width: 1.5;
+}
+.aa-now-dot {
+  fill: #ff6b7a;
+}
+
+/* In lessons the chart floats at the top right of the model. */
+.aa-stage-chart {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  top: 64px;
+  width: min(340px, 42%);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: rgba(13, 14, 39, 0.88);
+  animation: fade-up 260ms var(--ease) both;
+}
+
+@media (max-width: 899px) {
+  .aa-stage-chart {
+    top: 52px;
+    right: 8px;
+    width: 58%;
+    padding: 6px 8px;
+  }
+  .aa-ph input[type='range'] {
+    width: 120px;
+  }
+  .aa-control {
+    gap: var(--space-2);
+    padding: 6px 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .aa-page.has-aa-control {
+    --control-space: 104px;
+  }
+}

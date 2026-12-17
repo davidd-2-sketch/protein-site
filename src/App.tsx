@@ -12,7 +12,7 @@ import LoadingScreen from './components/LoadingScreen'
 import HomePage from './pages/HomePage'
 import { pageMeta } from './nav/courses'
 import { installClickSounds } from './sound/sound'
-import { loadAboutPage, loadLewisPage, loadMoPage, loadStereoPage, loadConformPage, loadEnzymesPage, loadPolarityPage, loadPracticePage, loadTrendsPage } from './pages/loaders'
+import { loadAminoPage, loadAboutPage, loadLewisPage, loadMoPage, loadStereoPage, loadConformPage, loadEnzymesPage, loadPolarityPage, loadPracticePage, loadTrendsPage } from './pages/loaders'
 import { installLinkPrefetch, loadOrbitalsPage, loadProteinPage, loadReactionPage, loadVseprPage, prefetchWhenIdle } from './pages/loaders'
 
 /*
@@ -33,6 +33,7 @@ const LewisPage = lazy(loadLewisPage)
 const MoPage = lazy(loadMoPage)
 const StereoPage = lazy(loadStereoPage)
 const ConformPage = lazy(loadConformPage)
+const AminoPage = lazy(loadAminoPage)
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export default function App() {
@@ -85,6 +86,7 @@ export default function App() {
             <Route path="/mo" element={<MoPage />} />
             <Route path="/stereo" element={<StereoPage />} />
             <Route path="/conformations" element={<ConformPage />} />
+            <Route path="/amino-acids" element={<AminoPage />} />
             {/* The old Progress page is gone; its address sends people home instead of to an error. */}
             <Route path="/progress" element={<Navigate to="/" replace />} />
             {/* Any unknown URL: a friendly "not found" page that lists every topic. */}

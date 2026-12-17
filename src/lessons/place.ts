@@ -8,6 +8,7 @@ import { getItem, setItem } from './progress'
 /** Each module: its page address and its name as shown to students. */
 export const MODULES = {
   protein: { path: '/protein', name: 'Proteins' },
+  amino: { path: '/amino-acids', name: 'Amino acids' },
   vsepr: { path: '/shapes', name: 'Molecular shapes' },
   orbitals: { path: '/orbitals', name: 'Orbitals' },
   trends: { path: '/trends', name: 'Periodic trends' },

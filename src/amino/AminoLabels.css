@@ -1,0 +1,53 @@
+/* Labels pinned to the amino-acid 3D view (AminoLabels.tsx). */
+.aa-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.aa-label.is-element {
+  color: #fff;
+  font: 700 13px/1 var(--font-sans);
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 0 1px #000;
+}
+
+/* Charges: round badges, blue for +, red for − (the usual textbook colors). */
+.aa-label.is-plus,
+.aa-label.is-minus {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font: 700 16px/1 var(--font-sans);
+  color: #fff;
+}
+.aa-label.is-plus {
+  background: #2f6fd6;
+  box-shadow: 0 0 0 1.5px #8fbaff;
+}
+.aa-label.is-minus {
+  background: #c23b4e;
+  box-shadow: 0 0 0 1.5px #ff9aa8;
+}
+
+.aa-label.is-rs {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(13, 14, 39, 0.92);
+  border: 1px solid rgba(255, 210, 122, 0.6);
+  color: #ffd27a;
+  font: 700 14px/1.1 var(--font-sans);
+}
+
+.aa-label.is-part {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(13, 14, 39, 0.86);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font: 500 12.5px/1.2 var(--font-sans);
+}

@@ -8,6 +8,7 @@ const PATHS = {
   polarity: <path d="M3.5 10h12M12 6.5l3.5 3.5-3.5 3.5M5.5 7.6v4.8" />,
   trends: <path d="M3.5 16.5v-4M8 16.5v-7M12.5 16.5V6.5M17 16.5v-13" />,
   reaction: <path d="M3 7h11.5M11.5 4l3 3-3 3M17 13H5.5M8.5 10l-3 3 3 3" />,
+  amino: <><circle cx="10" cy="11" r="1.6" /><path d="M8.5 11.6 4 14M11.5 11.6 16 14M10 9.4V4.5" /><circle cx="10" cy="3.6" r="1.1" fill="currentColor" stroke="none" /></>,
   protein: <path d="M3 13c2-6 4-6 5.5-1.5S12 16 14 9s2.6-5 3-4" />,
   enzymes: <><path d="M16.2 6.2A7 7 0 1 0 16.2 13.8L10.5 10z" /><circle cx="15.6" cy="10" r="1.2" /></>,
   lewis: <><path d="M4.5 10h3.5M12 10h3.5" /><circle cx="10" cy="6.3" r=".9" fill="currentColor" stroke="none" /><circle cx="10" cy="13.7" r=".9" fill="currentColor" stroke="none" /><circle cx="10" cy="10" r="1.6" /></>,

@@ -21,6 +21,7 @@ export const loadLewisPage = () => import('./LewisPage')
 export const loadMoPage = () => import('./MoPage')
 export const loadStereoPage = () => import('./StereoPage')
 export const loadConformPage = () => import('./ConformPage')
+export const loadAminoPage = () => import('./AminoPage')
 export const loadAboutPage = () => import('./AboutPage')
 
 type NetworkInfo = { saveData?: boolean; effectiveType?: string }
@@ -51,6 +52,7 @@ export function prefetchWhenIdle() {
     void loadMoPage()
     void loadStereoPage()
     void loadConformPage()
+    void loadAminoPage() // small: same 3D engine (no Mol*)
   }
   // Well after the page has appeared, so this never slows down what the student came to see.
   return afterFirstPaint(run, 2500)
@@ -72,6 +74,7 @@ const BY_PATH: Record<string, () => Promise<unknown>> = {
   '/mo': loadMoPage,
   '/stereo': loadStereoPage,
   '/conformations': loadConformPage,
+  '/amino-acids': loadAminoPage,
 }
 
 /**
