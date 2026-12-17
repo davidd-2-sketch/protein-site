@@ -301,3 +301,47 @@ Side-chain descriptions are checked against the 3D models' heavy atoms
 (`tests/aminoPractice.test.ts`). Fact cards use only the claims in the table above. Note: among
 ALL side chains, cysteine's pKa (8.37) is closer to 7.4 than histidine's (6.04); the His card
 asks only about basic side chains, and the test checks this.
+
+## Acids and bases (`src/acids/`, `reference/acids/`)
+
+3D shapes: PubChem computed conformers, downloaded 2026-12-17 (`*.sdf`, names in
+`pubchem-names.csv`). CIDs: HCl 313, HBr 260, HI 24841, HF 14917, acetic 176, formic 284,
+chloroacetic 300, dichloroacetic 6597, trichloroacetic 6421, HCN 768, ammonium 223, ethanol 702,
+water 962, methane 297, ammonia 222. `scripts/make-acids.mjs` writes `src/acids/structures.ts` and
+marks the H that leaves. Computed shapes: labeled Illustrative.
+
+pKa at 25 °C, primary source: Harvey, *Analytical Chemistry 2.1*, Appendix 16.11 (values from
+Martell & Smith, *Critical Stability Constants*):
+https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_(Harvey)/16:_Appendix/16.11:__Acid_Dissociation_Constants
+HF 3.17, acetic 4.757, formic 3.745, chloroacetic 2.865, dichloroacetic 1.30, trichloroacetic 0.66
+(measured at ionic strength 0.1 M), HCN 9.21, NH₄⁺ 9.244.
+
+Cross-checks:
+- CRC Handbook (84th ed.) table on LibreTexts, E1:
+  https://chem.libretexts.org/Bookshelves/Ancillary_Materials/Reference/Reference_Tables/Equilibrium_Constants/E1:_Acid_Dissociation_Constants_at_25C
+  HF 3.20, acetic 4.756, formic 3.75, chloroacetic 2.87, dichloroacetic 1.35, trichloroacetic 0.66, HCN 9.21.
+- OpenStax *Chemistry 2e* Appendix H (Ka only):
+  https://openstax.org/books/chemistry-2e/pages/h-ionization-constants-of-weak-acids
+  HF 6.4 × 10⁻⁴, acetic 1.8 × 10⁻⁵, formic 1.8 × 10⁻⁴, HCN 4.9 × 10⁻¹⁰ (pKa 9.31; differs by 0.1).
+  NH₄⁺ Ka 5.6 × 10⁻¹⁰ in OpenStax 14.3 (pKa 9.25).
+- Single-source numbers: dichloroacetic differs between the two tables (1.30 vs 1.35); NH₄⁺ only in
+  Harvey plus an OpenStax worked answer. Ethanol: "about 16" (LibreTexts organic chemistry, e.g.
+  Morsch et al. 20.2; some LibreTexts pages say about 17), so the page says "about 16".
+- Strong acids (HCl, HBr, HI) get no pKa: they ionize completely in water (water "levels" them,
+  OpenStax 14.3), and published estimates disagree widely.
+
+pH of each solution is calculated from the pKa (charge balance including water, Kw = 1.0 × 10⁻¹⁴ at
+25 °C), checked in `tests/acids.test.ts` (0.10 M acetic acid: pH 2.88, about 1.3% ionized).
+
+Claims (checked 2026-12-17):
+| Claim | Source |
+| --- | --- |
+| pH = −log[H₃O⁺]; pH + pOH = 14.00 and neutral pH 7 at 25 °C | OpenStax 14.2 https://openstax.org/books/chemistry-2e/pages/14-2-ph-and-poh |
+| HCl, HBr, HI are strong; HF is weak | OpenStax 14.3 https://openstax.org/books/chemistry-2e/pages/14-3-relative-strengths-of-acids-and-bases |
+| The stronger the acid, the weaker its conjugate base | OpenStax 14.3 |
+| Down a group, H–X bonds weaken and acid strength rises: HF < HCl < HBr < HI | OpenStax 14.3 (bond lengths also from the 3D models, tested) |
+| Across a row, acid strength rises with electronegativity: CH₄ < NH₃ < H₂O < HF | OpenStax 14.3 |
+| Diluting a weak acid raises the share that ionizes | OpenStax 14.3 (also follows from the math, tested) |
+| Water levels strong acids | OpenStax 14.3 |
+| Cl substituents strengthen carboxylic acids by induction; chloro < dichloro < trichloro | Morsch et al. 20.4 https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_(Morsch_et_al.)/20:_Carboxylic_Acids_and_Nitriles/20.04:_Substituent_Effects_on_Acidity |
+| Carboxylic acids beat alcohols because the carboxylate's charge is shared over two O (resonance) | LibreTexts organic chemistry (Morsch et al. 20.2 and Wade 21.2), read via search extracts only |
