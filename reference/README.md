@@ -259,3 +259,35 @@ https://nku.edu/~russellk/courses/che311/aminoacids.htm, values like Lehninger/M
 pIs within 0.3 of ours for all 20 (tested). Textbooks really do differ by a few tenths (for
 example Phe pK₁ 2.20 here vs 1.83 there; His pK_R 6.04 vs 6.00); the page says so. That table
 prints Trp pK₁ as 2.83, which looks like a typo for 2.38 (its own pI, 5.89, needs 2.38).
+
+### Amino acids lessons (`src/amino/lessons.ts`)
+
+Every pKa and pI quoted in the lessons is computed from `src/amino/data.ts` (above), and every
+R/S label from the 3D models, so the lessons cannot drift from the data. Other claims, checked
+2026-12-17 against LibreTexts:
+- [A] Biochem Remix (Acevedo), 3.1 Amino Acids and Peptides:
+  https://bio.libretexts.org/Workbench/Biochem_Remix_Acevedo/03%3A_Amino_Acids_Peptides_and_Proteins/3.01%3A_Amino_Acids_and_Peptides
+- [B] Organic Chemistry (Morsch et al.), 26.3 Amino Acids, the Henderson–Hasselbalch Equation
+  and Isoelectric Points:
+  https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_(Morsch_et_al.)/26%3A_Biomolecules-_Amino_Acids_Peptides_and_Proteins/26.03%3A_Amino_Acids_the_Henderson-Hasselbalch_Equation_and_Isoelectric_Points
+- [C] Fundamentals of Biochemistry (Jakubowski & Flatt), 4.2 Secondary Structure and Loops:
+  https://bio.libretexts.org/Bookshelves/Biochemistry/Fundamentals_of_Biochemistry_(Jakubowski_and_Flatt)/01:_Unit_I-_Structure_and_Catalysis/04:_The_Three-Dimensional_Structure_of_Proteins/4.02:_Secondary_Structure_and_Loops
+
+| Claim | Source |
+| --- | --- |
+| Proteins use L amino acids; glycine is the only achiral one | [A] |
+| D/L and R/S are separate systems; L-Cys is R, the other chiral L amino acids S | [A], and PubChem names |
+| Proline's side chain closes a ring onto the backbone N; proline is rare in α-helices | [A], [C] |
+| Proline's N in a peptide has no H to donate | [C] (read only in a summary of the page) |
+| Two cysteines can form a disulfide bond | [A] (summary) |
+| Zero net charge at the pI; molecules at their pI don't move in electrophoresis | [B] |
+| pI = average of the two pKa values flanking the neutral form (Asp: pK₁, pK_R; Arg/Lys: pK₂, pK_R) | [B] |
+| Amino acids are zwitterions near neutral pH | [B] |
+| His side-chain pKa near physiological pH, so it works as an acid/base in enzymes | [A], [B] |
+| Methionine counts as nonpolar; Tyr and Trp are more polar than Phe (Kyte–Doolittle) | [A] |
+| Glycine is flexible and common in turns | [C] (summary) |
+| Side-chain pKa values shift inside proteins | [A] (summary) |
+
+Left out because no source above supported it: "proteins are least soluble at their pI", the
+280 nm absorbance of Tyr/Trp, and leucine's share of all residues. Family names and grouping
+(Cys with polar, Tyr with aromatic) follow Lehninger, as on the Proteins page.

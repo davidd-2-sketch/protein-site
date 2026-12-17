@@ -6,7 +6,7 @@
   match PubChem's names (tests/amino.test.ts). Sources: reference/README.md.
 */
 import type { BaseStep, Lesson } from '../lessons/types'
-import { aminoByThree, pIShortcut } from './data'
+import { aminoByThree, fmt2, pIShortcut } from './data'
 
 export interface AminoLessonView {
   amino: string
@@ -15,6 +15,7 @@ export interface AminoLessonView {
   caGlow?: boolean
   parts?: boolean
   rs?: boolean
+  /** Lessons draw the uncharged molecule unless this is on. */
   charges?: boolean
   /** Show element symbols (N, O, S). */
   elements?: boolean
@@ -29,8 +30,6 @@ export interface AminoInput {
 
 export type AminoStep = BaseStep<AminoLessonView, AminoInput>
 
-/** A pI to two decimals, rounded the way a student would (7.685 → 7.69). */
-export const fmt2 = (x: number) => (Math.round(x * 100 + 1e-6) / 100).toFixed(2)
 const pI = (three: string) => fmt2(pIShortcut(aminoByThree(three)).pI)
 const pk = (n: number) => n.toFixed(2)
 const GLY = aminoByThree('GLY')
@@ -56,8 +55,8 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
           deep:
             'An α-amino acid has its amino and carboxyl groups on the same carbon (Cα). The fourth substituent, the [[side chain]] or R group, is what distinguishes the 20 standard amino acids. (Shown here as the neutral molecule; in water it is charged, as lesson 4 shows.)',
         },
-        view: { amino: 'ALA', pH: 7, parts: true, charges: false },
-        note: 'Shown uncharged for now, to keep the groups easy to see.',
+        view: { amino: 'ALA', pH: 7, parts: true },
+        note: 'Drawn uncharged, the way it is usually written. Lesson 4 shows the charges it carries in water.',
       },
       {
         title: 'Find the center',
@@ -89,7 +88,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         text: {
           simple: 'Leucine: the same backbone, but a bigger, oily side chain.',
           standard: 'Leucine has the same amino group, α-carbon and carboxyl group. Only the side chain is different: four carbons, branched.',
-          deep: 'Leucine’s isobutyl side chain is purely hydrocarbon: nonpolar and hydrophobic. It is the most common amino acid in proteins, about 9% of all residues (Voet & Voet, Table 4-1).',
+          deep: 'Leucine’s isobutyl side chain is purely hydrocarbon: nonpolar and hydrophobic. Like the rest of its family, it tends to be buried inside folded proteins, away from water.',
         },
         view: { amino: 'LEU', pH: 7, sideGlow: true },
         task: {
@@ -205,7 +204,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
           simple: 'Your proteins use only one of the two forms, called “L”. Here it is labeled S, its name in the R/S system.',
           standard:
             'Proteins are built only from L amino acids. In the R/S (CIP) system, L-alanine is S. The label is worked out from this 3D model and matches PubChem’s name, (2S)-2-aminopropanoic acid.',
-          deep: 'D/L is the older Fischer-projection naming (relative to glyceraldehyde); R/S comes from the CIP priority rules. The two systems are independent, so they don’t always line up, as the next steps show.',
+          deep: 'D/L is the older naming, based on Fischer projections; R/S comes from the CIP priority rules. The two systems are independent, so they don’t always line up, as the next steps show.',
         },
         view: { amino: 'ALA', pH: 7, caGlow: true, rs: true, elements: true },
       },
@@ -302,7 +301,7 @@ export const AMINO_LESSONS: Lesson<AminoStep>[] = [
         title: 'Histidine: right in between',
         text: {
           simple: 'Histidine’s side chain has a pKa close to body pH. So it can switch between charged and uncharged easily.',
-          standard: `Histidine’s side-chain pKa is ${pk(HIS.pKR!)}, close to body pH 7.4. At 7.4 it is mostly neutral, but a small change in pH (or nearby charges) flips it. Slide toward pH 6 to see it gain a + charge.`,
+          standard: `Histidine’s side-chain pKa is ${pk(HIS.pKR!)}, close to body pH 7.4. At 7.4 it is mostly neutral, but a small change in pH (or nearby charges) flips it. Answer below to see it at pH 5.5.`,
           deep: 'Because it can give or take a proton near neutral pH, histidine often works as an acid or base in enzyme active sites, like His57 in chymotrypsin (see the Enzymes page). Inside a protein its pKa can shift from the free value.',
         },
         view: { amino: 'HIS', pH: 7.4, charges: true, chart: true, sideGlow: true },

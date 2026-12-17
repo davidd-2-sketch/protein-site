@@ -21,9 +21,9 @@ import type { Depth } from '../lessons/types'
 import { useLessons } from '../lessons/useLessons'
 import AminoLabels from '../amino/AminoLabels'
 import { AminoScene, FAMILY_COLOR } from '../amino/AminoScene'
-import { AMINO, aminoByThree, type AminoAcid, FAMILY_LABEL, FAMILY_ORDER, fmtCharge, groups, majorForm, netCharge, pIShortcut, short } from '../amino/data'
+import { AMINO, aminoByThree, type AminoAcid, FAMILY_LABEL, FAMILY_ORDER, fmt2, fmtCharge, fmtPH, groups, majorForm, netCharge, pIShortcut, short } from '../amino/data'
 import { buildForm, formAt, type AminoForm } from '../amino/forms'
-import { AMINO_LESSONS, fmt2, type AminoInput, type AminoLessonView } from '../amino/lessons'
+import { AMINO_LESSONS, type AminoInput, type AminoLessonView } from '../amino/lessons'
 import TitrationChart from '../amino/TitrationChart'
 import './AminoPage.css'
 
@@ -53,8 +53,8 @@ export default function AminoPage() {
   const lessonView: AminoLessonView = L.step ? (L.revealed && L.step.revealView ? L.step.revealView : L.step.view) : COVER
   const amino = aminoByThree(inLessons ? lessonView.amino : (AMINO.some((a) => a.three === three) ? three : 'ALA'))
   const shownPH = inLessons ? lessonView.pH : pH
-  // Lesson 1 shows the neutral molecule first, to keep its groups simple.
-  const neutral = inLessons && lessonView.charges === false
+  // Lessons draw the uncharged molecule (–NH₂, –COOH) until a step turns charges on.
+  const neutral = inLessons && !lessonView.charges
   const form = useMemo(() => (neutral ? neutralForm(amino) : formAt(amino, shownPH)), [amino, shownPH, neutral])
 
   const hostRef = useRef<HTMLDivElement>(null)
@@ -76,7 +76,7 @@ export default function AminoPage() {
             family: amino.family,
             sideGlow: !!lessonView.sideGlow,
             caGlow: !!lessonView.caGlow,
-            charges: lessonView.charges ?? true,
+            charges: !!lessonView.charges,
             elements: !!lessonView.elements,
             rs: !!lessonView.rs,
             parts: !!lessonView.parts,
@@ -103,7 +103,7 @@ export default function AminoPage() {
   const q = netCharge(amino, shownPH)
   const pI = pIShortcut(amino)
   const major = majorForm(amino, shownPH)
-  const caption = `${amino.name} (${short(amino)}, ${amino.one}) · pH ${shownPH.toFixed(1)}`
+  const caption = `${amino.name} (${short(amino)}, ${amino.one}) · pH ${fmtPH(shownPH)}`
 
   const panel = inLessons ? (
     <LessonPanel
@@ -139,7 +139,7 @@ export default function AminoPage() {
 
       <dl className="aa-facts">
         <div>
-          <dt>Net charge at pH {pH.toFixed(1)}</dt>
+          <dt>Net charge at pH {fmtPH(pH)}</dt>
           <dd className="mono">
             {fmtCharge(q, 2)} <span className="aa-dim">(average)</span>
           </dd>
@@ -153,12 +153,12 @@ export default function AminoPage() {
       </dl>
 
       <table className="aa-groups">
-        <caption className="sr-only">Ionizable groups at pH {pH.toFixed(1)}</caption>
+        <caption className="sr-only">Ionizable groups at pH {fmtPH(pH)}</caption>
         <thead>
           <tr>
             <th scope="col">Group</th>
             <th scope="col">pKa</th>
-            <th scope="col">At pH {pH.toFixed(1)}</th>
+            <th scope="col">At pH {fmtPH(pH)}</th>
           </tr>
         </thead>
         <tbody>
@@ -209,12 +209,18 @@ export default function AminoPage() {
     </section>
   )
 
-  const control = !inLessons ? (
+  // In lessons the chart sits under the model (in the control strip), so it never covers it.
+  const lessonChart = inLessons && !!lessonView.chart
+  const control = lessonChart ? (
+    <div className="aa-lesson-chart">
+      <TitrationChart amino={amino} pH={shownPH} compact />
+    </div>
+  ) : !inLessons ? (
     <div className="aa-control is-bare" role="group" aria-label="pH">
       <label className="aa-ph">
         <span className="aa-ph-name">pH</span>
-        <input type="range" min={0} max={14} step={0.1} value={pH} onChange={(e) => setPH(Number(e.target.value))} aria-valuetext={`pH ${pH.toFixed(1)}`} />
-        <span className="aa-ph-value mono">{pH.toFixed(1)}</span>
+        <input type="range" min={0} max={14} step={0.1} value={pH} onChange={(e) => setPH(Number(e.target.value))} aria-valuetext={`pH ${fmtPH(pH)}`} />
+        <span className="aa-ph-value mono">{fmtPH(pH)}</span>
       </label>
       <div className="aa-presets">
         {PRESETS.map((p) => (
@@ -231,7 +237,7 @@ export default function AminoPage() {
 
   return (
     <TopicLayout
-      className={`aa-page ${!inLessons ? 'has-aa-control' : ''}`}
+      className={`aa-page ${!inLessons ? 'has-aa-control' : lessonChart ? 'has-aa-chart' : ''}`}
       panel={panel}
       label={{ kind: 'illustrative', name: caption, source: 'computed 3D shape from PubChem' }}
       options={
@@ -253,7 +259,7 @@ export default function AminoPage() {
         <Legend
           items={[
             ...((inLessons ? lessonView.sideGlow : sideGlow) ? [{ label: `Side chain: ${FAMILY_LABEL[amino.family].split(',')[0].split(' (')[0].toLowerCase()}`, color: FAMILY_COLOR[amino.family] }] : []),
-            ...((inLessons ? (lessonView.charges ?? true) : charges) && !neutral ? [{ label: '+ charge', color: '#2f6fd6' }, { label: '− charge', color: '#c23b4e' }] : []),
+            ...((inLessons ? lessonView.charges : charges) && !neutral ? [{ label: '+ charge', color: '#2f6fd6' }, { label: '− charge', color: '#c23b4e' }] : []),
           ]}
         />
       }
@@ -263,16 +269,11 @@ export default function AminoPage() {
         ref={hostRef}
         className={`topic-canvas ${inLessons && L.step?.task && L.taskStatus !== 'correct' ? 'is-picking' : ''}`}
         role="img"
-        aria-label={`3D model of ${amino.name} at pH ${shownPH.toFixed(1)}, net charge ${fmtCharge(form.charge)}. Drag to rotate.`}
+        aria-label={`3D model of ${amino.name} at pH ${fmtPH(shownPH)}, net charge ${fmtCharge(form.charge)}. Drag to rotate.`}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       />
       {scene && <AminoLabels scene={scene} version={view} />}
-      {inLessons && lessonView.chart && (
-        <div className="aa-stage-chart">
-          <TitrationChart amino={amino} pH={shownPH} compact />
-        </div>
-      )}
     </TopicLayout>
   )
 }

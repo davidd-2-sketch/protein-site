@@ -4,7 +4,7 @@
   protonated there), the isoelectric point (net charge 0), and the pH the student picked.
 */
 import { useMemo } from 'react'
-import { groups, netCharge, pIShortcut, fmtCharge, type AminoAcid } from './data'
+import { fmt2, fmtCharge, fmtPH, groups, netCharge, pIShortcut, type AminoAcid } from './data'
 
 const W = 520
 const H = 230
@@ -29,7 +29,7 @@ export default function TitrationChart({ amino, pH, compact = false }: { amino: 
         <span>Net charge vs pH</span>
         <span className="tag tag-illustrative">Calculated from pKa values</span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Net charge of ${amino.name} from pH 0 to 14. Isoelectric point ${pI.toFixed(2)}. At pH ${pH.toFixed(1)} the average charge is ${fmtCharge(q, 2)}.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Net charge of ${amino.name} from pH 0 to 14. Isoelectric point ${fmt2(pI)}. At pH ${fmtPH(pH)} the average charge is ${fmtCharge(q, 2)}.`}>
         {[-2, -1, 0, 1, 2].map((v) => (
           <g key={v}>
             <line x1={PAD.l} x2={W - PAD.r} y1={Y(v)} y2={Y(v)} className={v === 0 ? 'aa-axis-zero' : 'aa-grid'} />
@@ -57,7 +57,7 @@ export default function TitrationChart({ amino, pH, compact = false }: { amino: 
         <path d={path} className="aa-curve" />
         <circle cx={X(pI)} cy={Y(0)} r={5} className="aa-pi" />
         <text x={X(pI)} y={Y(0) + 18} textAnchor="middle" className="aa-pi-label">
-          pI {pI.toFixed(2)}
+          pI {fmt2(pI)}
         </text>
         <line x1={X(pH)} x2={X(pH)} y1={PAD.t} y2={H - PAD.b} className="aa-now" />
         <circle cx={X(pH)} cy={Y(q)} r={5.5} className="aa-now-dot" />

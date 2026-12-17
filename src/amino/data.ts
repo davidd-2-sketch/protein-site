@@ -157,6 +157,12 @@ export function majorCharge(a: AminoAcid, pH: number) {
   return q
 }
 
+/** A number to two decimals, rounded the way a student would (2.945 → 2.95, not 2.94). */
+export const fmt2 = (x: number) => (Math.round(x * 100 + 1e-6) / 100).toFixed(2)
+
+/** A pH for display: one decimal (7.4), or two when it isn't on a tenth (a pI like 2.95). */
+export const fmtPH = (x: number) => (Math.abs(x * 10 - Math.round(x * 10)) < 1e-6 ? x.toFixed(1) : fmt2(x))
+
 /** "+1", "0", "−1" (with a real minus sign). */
 export const fmtCharge = (q: number, digits = 0) => {
   const s = Math.abs(q).toFixed(digits)

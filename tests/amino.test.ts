@@ -2,8 +2,9 @@
    pKa/pI math, and the charged forms built for each pH. */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { AMINO, aminoByThree, groups, isoelectric, majorCharge, netCharge, pIShortcut, protonatedFraction } from '../src/amino/data'
+import { AMINO, aminoByThree, fmt2, fmtPH, groups, isoelectric, majorCharge, netCharge, pIShortcut, protonatedFraction } from '../src/amino/data'
 import { buildForm, formAt } from '../src/amino/forms'
+import { AMINO_LESSONS } from '../src/amino/lessons'
 import { MODELS } from '../src/amino/structures'
 import { descriptor, stereocenters } from '../src/stereo/cip'
 
@@ -157,5 +158,44 @@ describe('charged forms', () => {
         })
       }
     }
+  })
+})
+
+describe('amino acid lessons', () => {
+  it('rounds pI the way a student would (2.945 → 2.95)', () => {
+    expect(fmt2(2.945)).toBe('2.95')
+    expect(fmt2(pIShortcut(aminoByThree('ASP')).pI)).toBe('2.95')
+    expect(fmt2(pIShortcut(aminoByThree('HIS')).pI)).toBe('7.69')
+    expect(fmt2(pIShortcut(aminoByThree('LYS')).pI)).toBe('9.80')
+    expect(fmtPH(7.4)).toBe('7.4')
+    expect(fmtPH(2.945)).toBe('2.95')
+  })
+  it('every step shows a real amino acid at a sensible pH', () => {
+    for (const l of AMINO_LESSONS)
+      for (const s of l.steps)
+        for (const v of [s.view, s.revealView].filter(Boolean)) {
+          expect(() => aminoByThree(v!.amino)).not.toThrow()
+          expect(v!.pH).toBeGreaterThanOrEqual(0)
+          expect(v!.pH).toBeLessThanOrEqual(14)
+        }
+  })
+  it('every quiz has distinct choices and a valid answer', () => {
+    for (const l of AMINO_LESSONS)
+      for (const s of l.steps) {
+        if (!s.quiz) continue
+        expect(new Set(s.quiz.choices).size).toBe(s.quiz.choices.length)
+        expect(s.quiz.answer).toBeGreaterThanOrEqual(0)
+        expect(s.quiz.answer).toBeLessThan(s.quiz.choices.length)
+      }
+  })
+  it('steps that name a charge show the matching form', () => {
+    // Lesson 4: glycine is +1 at pH 1, 0 at pH 7, −1 at pH 13; histidine +1 at pH 5.5.
+    expect(formAt(aminoByThree('GLY'), 1).charge).toBe(1)
+    expect(formAt(aminoByThree('GLY'), 7).charge).toBe(0)
+    expect(formAt(aminoByThree('GLY'), 13).charge).toBe(-1)
+    expect(formAt(aminoByThree('HIS'), 5.5).charge).toBe(1)
+    expect(formAt(aminoByThree('HIS'), 7.4).charge).toBe(0)
+    expect(formAt(aminoByThree('ASP'), 7.4).charge).toBe(-1)
+    expect(formAt(aminoByThree('LYS'), 7.4).charge).toBe(1)
   })
 })

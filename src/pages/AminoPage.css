@@ -149,7 +149,17 @@
   --control-space: 76px;
 }
 
-.aa-control {
+.aa-page .topic-control {
+  width: max-content;
+}
+
+/* Lift the color key above the pH bar so they don't overlap. */
+.aa-page.has-aa-control .topic-legend,
+.aa-page.has-aa-chart .topic-legend {
+  bottom: calc(var(--control-space) + 14px);
+}
+
+.aa-page .topic-control > .aa-control {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -254,31 +264,33 @@
   fill: #ff6b7a;
 }
 
-/* In lessons the chart floats at the top right of the model. */
-.aa-stage-chart {
-  position: absolute;
-  z-index: 4;
-  right: 16px;
-  top: 64px;
-  width: min(340px, 42%);
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line-strong);
-  background: rgba(13, 14, 39, 0.88);
-  animation: fade-up 260ms var(--ease) both;
+/* In lessons the chart sits in the strip under the model. */
+.aa-page.has-aa-chart {
+  --control-space: 228px;
+}
+
+.aa-page .topic-control > .aa-lesson-chart {
+  display: block;
+  width: min(440px, calc(100vw - 32px));
+  padding: 8px 12px;
+}
+
+.aa-chart.is-compact .aa-chart-head span:first-child {
+  white-space: nowrap;
 }
 
 @media (max-width: 899px) {
-  .aa-stage-chart {
-    top: 52px;
-    right: 8px;
-    width: 58%;
-    padding: 6px 8px;
+  .aa-page.has-aa-chart {
+    --control-space: 150px;
+  }
+  .aa-page .topic-control > .aa-lesson-chart {
+    width: min(270px, calc(100vw - 16px));
+    padding: 4px 8px;
   }
   .aa-ph input[type='range'] {
     width: 120px;
   }
-  .aa-control {
+  .aa-page .topic-control > .aa-control {
     gap: var(--space-2);
     padding: 6px 8px;
     flex-wrap: wrap;
