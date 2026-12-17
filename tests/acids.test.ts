@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ACIDS, acidById, EXTRAS, modelById, shareText, solution, splitOf100 } from '../src/acids/data'
+import { ACID_LESSONS } from '../src/acids/lessons'
 import { MODELS } from '../src/acids/structures'
 
 const dist = (id: string, a: number, b: number) => {
@@ -103,5 +104,27 @@ describe('acid strengths and pH', () => {
     expect(s.pH).toBeGreaterThan(6.9)
     expect(s.pH).toBeLessThan(7.01)
     expect(shareText(s.split)).toBe('fewer than 1 in a million')
+  })
+})
+
+describe('acids lessons', () => {
+  it('every step shows real molecules, and every quiz has distinct choices and a valid answer', () => {
+    for (const l of ACID_LESSONS)
+      for (const s of l.steps) {
+        for (const v of [s.view, s.revealView].filter(Boolean)) {
+          for (const m of v!.molecules) expect(() => modelById(m.id), m.id).not.toThrow()
+          if (v!.beaker) expect(() => acidById(v!.beaker!.id)).not.toThrow()
+        }
+        if (s.quiz) {
+          expect(new Set(s.quiz.choices).size).toBe(s.quiz.choices.length)
+          expect(s.quiz.answer).toBeLessThan(s.quiz.choices.length)
+        }
+      }
+  })
+  it('numbers quoted in the lessons agree with the math', () => {
+    expect(solution(acidById('hcl'), 0.001).pH.toFixed(1)).toBe('3.0')
+    expect(solution(acidById('acetic'), 0.1).pH).toBeGreaterThan(solution(acidById('hcl'), 0.1).pH)
+    expect(acidById('hf').pKa!).toBeLessThan(acidById('hcn').pKa!)
+    expect(shareText(solution(acidById('acetic'), 0.001).split)).toBe('about 12 in 100')
   })
 })

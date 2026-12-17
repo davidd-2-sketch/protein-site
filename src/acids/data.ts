@@ -52,6 +52,15 @@ export const EXTRAS = {
   water: { name: 'Water', formula: 'H₂O' },
 } as const
 
+/** The formula to print under a molecule, as the acid or as its conjugate base. */
+export function formulaOf(id: string, form: 'acid' | 'base') {
+  const a = ACIDS.find((x) => x.id === id)
+  if (a) return form === 'acid' ? a.formula : a.base.formula
+  const e = EXTRAS[id as keyof typeof EXTRAS]
+  if (!e) return id
+  return form === 'acid' ? e.formula : { methane: 'CH₃⁻', ammonia: 'NH₂⁻', water: 'OH⁻' }[id as keyof typeof EXTRAS]
+}
+
 export const STRENGTH_LABEL: Record<Strength, string> = { strong: 'Strong acids', weak: 'Weak acids', 'very-weak': 'Very weak' }
 
 export const acidById = (id: string) => {

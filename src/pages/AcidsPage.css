@@ -1,0 +1,181 @@
+/* AcidsPage.css — the Acids and bases page. Panel, chips and control styles come from AminoPage.css. */
+
+/* The beaker sits in the strip under the model. */
+.ab-page.has-ab-beaker {
+  --control-space: 232px;
+}
+.ab-page.has-ab-beaker.has-aa-control {
+  --control-space: 290px;
+}
+.ab-page.has-ab-beaker .topic-legend {
+  bottom: calc(var(--control-space) + 14px);
+}
+
+.ab-control {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ab-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--line-strong);
+}
+
+/* ---------- beaker card ---------- */
+.ab-beaker {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ab-beaker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+}
+
+.ab-beaker-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.ab-beaker svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ab-glass {
+  fill: none;
+  stroke: rgba(200, 210, 255, 0.55);
+  stroke-width: 2;
+}
+.ab-water {
+  fill: rgba(94, 168, 255, 0.1);
+}
+.ab-whole {
+  fill: #b7bdd8;
+}
+.ab-h {
+  fill: #ffd27a;
+}
+.ab-minus {
+  fill: #ff6b7a;
+}
+.ab-hydronium {
+  fill: #5ea8ff;
+}
+
+.ab-readout {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-small);
+  color: var(--text-dim);
+}
+
+.ab-share strong {
+  color: var(--text);
+}
+
+.ab-share-sub {
+  color: var(--text-faint);
+  font-size: var(--fs-micro);
+}
+
+.ab-ph {
+  color: var(--text-dim);
+}
+.ab-ph strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+/* pH scale: red (acidic) → green (neutral) → violet (basic). */
+.ab-scale {
+  position: relative;
+  margin-top: 6px;
+}
+.ab-scale-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff5a5a, #ffb35c 25%, #8fe388 50%, #5ea8ff 75%, #8b5fd6);
+}
+.ab-scale-mark {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 16px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(13, 14, 39, 0.9);
+  transition: left var(--fast) var(--ease);
+}
+.ab-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-faint);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.ab-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--text-faint);
+  font-size: var(--fs-micro);
+}
+.ab-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.ab-dot.is-whole {
+  background: #b7bdd8;
+}
+.ab-dot.is-minus {
+  background: #ff6b7a;
+}
+.ab-dot.is-hydronium {
+  background: #5ea8ff;
+}
+
+/* The Explore panel's copy of the beaker is for phones only. */
+.ab-panel-beaker {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .ab-page.has-ab-beaker {
+    --control-space: 170px;
+  }
+  /* Explore on a phone: the beaker moves into the panel, leaving the model room. */
+  .ab-page.has-ab-beaker.has-aa-control {
+    --control-space: 104px;
+  }
+  .ab-page .topic-control > .ab-stage-beaker {
+    display: none;
+  }
+  .ab-panel-beaker {
+    display: block;
+  }
+  .ab-key,
+  .ab-sep {
+    display: none;
+  }
+}

@@ -1,0 +1,28 @@
+/* Labels on the acids 3D view (AcidLabels.tsx). Charges reuse the amino-acid badges. */
+.ab-name,
+.ab-hplus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.ab-name {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(13, 14, 39, 0.86);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font: 600 14px/1.2 var(--font-sans);
+}
+
+/* The hydrogen that leaves: a small gold tag. */
+.ab-hplus {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 210, 122, 0.95);
+  color: #2a2000;
+  font: 700 12px/1.3 var(--font-sans);
+}

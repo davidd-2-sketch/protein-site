@@ -5,6 +5,7 @@
 const PATHS = {
   shapes: <><circle cx="10" cy="9" r="2.2" /><path d="M10 6.8V2.8M8.2 10.3 4 13.2M11.8 10.3 16 13.2M10 11.2v5" /></>,
   orbitals: <><ellipse cx="10" cy="5.6" rx="3.1" ry="3.6" /><ellipse cx="10" cy="14.4" rx="3.1" ry="3.6" /></>,
+  acids: <path d="M7.5 3.5h5M8.5 3.5v4.5L4.5 15a1.5 1.5 0 0 0 1.3 2.2h8.4a1.5 1.5 0 0 0 1.3-2.2L11.5 8V3.5M6 12.5h8" />,
   polarity: <path d="M3.5 10h12M12 6.5l3.5 3.5-3.5 3.5M5.5 7.6v4.8" />,
   trends: <path d="M3.5 16.5v-4M8 16.5v-7M12.5 16.5V6.5M17 16.5v-13" />,
   reaction: <path d="M3 7h11.5M11.5 4l3 3-3 3M17 13H5.5M8.5 10l-3 3 3 3" />,

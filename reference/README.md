@@ -345,3 +345,8 @@ Claims (checked 2026-12-17):
 | Water levels strong acids | OpenStax 14.3 |
 | Cl substituents strengthen carboxylic acids by induction; chloro < dichloro < trichloro | Morsch et al. 20.4 https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_(Morsch_et_al.)/20:_Carboxylic_Acids_and_Nitriles/20.04:_Substituent_Effects_on_Acidity |
 | Carboxylic acids beat alcohols because the carboxylate's charge is shared over two O (resonance) | LibreTexts organic chemistry (Morsch et al. 20.2 and Wade 21.2), read via search extracts only |
+| An acid donates H⁺, a base accepts it (Brønsted–Lowry); a conjugate pair differs by one H⁺ | OpenStax 14.1 https://openstax.org/books/chemistry-2e/pages/14-1-bronsted-lowry-acids-and-bases |
+| Ka × Kb = Kw for a conjugate pair | OpenStax 14.3 |
+| 0.100 M acetic acid is about 1.3% ionized | OpenStax 14.3 (a check answer); matches our calculation (tested) |
+| Kw changes with temperature, so neutral is pH 7 only at 25 °C | OpenStax 14.2 |
+| The inductive effect fades with distance along the chain | Morsch et al. 20.4 |
