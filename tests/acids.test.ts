@@ -146,7 +146,8 @@ describe('acids practice cards', () => {
       }
   })
   it('answers agree with the checked data', () => {
-    expect(acidsFromId('abph', ['hcl', '0.01'])!.choices[acidsFromId('abph', ['hcl', '0.01'])!.answer]).toBe('2')
+    const ph = acidsFromId('abph', ['hcl', '0.01'])! // build once: choices are shuffled each time
+    expect(ph.choices[ph.answer]).toBe('2')
     for (const a of ACIDS) {
       const q = acidsFromId('abstrong', [a.id])!
       expect(q.answer).toBe(a.strength === 'strong' ? 0 : 1)
