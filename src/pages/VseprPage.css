@@ -276,3 +276,25 @@
     --control-space: 112px;
   }
 }
+
+/* Small phones (≈375 px wide): tighten the two steppers so the last "+" isn't cut off. */
+@media (max-width: 420px) {
+  .builder {
+    gap: 6px;
+    padding: 6px;
+  }
+  .stepper {
+    gap: 4px;
+  }
+  .stepper-label {
+    gap: 5px;
+    margin-right: 2px;
+  }
+  .stepper-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .stepper-value {
+    min-width: 16px;
+  }
+}
