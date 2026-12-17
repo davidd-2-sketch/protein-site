@@ -28,7 +28,6 @@ const SPOTS = Array.from({ length: 100 }, (_, i) => {
   return { x: 28 + c * 19.5 + jx + (r % 2) * 4, y: 34 + r * 10.6 + jy }
 })
 
-export const CONCENTRATIONS = [0.1, 0.01, 0.001]
 
 export default function Beaker({ acid, conc, compact = false }: { acid: Acid; conc: number; compact?: boolean }) {
   const s = useMemo(() => solution(acid, conc), [acid, conc])

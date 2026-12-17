@@ -4,8 +4,9 @@
 */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ACIDS, acidById, EXTRAS, modelById, shareText, solution, splitOf100 } from '../src/acids/data'
+import { ACIDS, acidById, EXTRAS, formulaOf, modelById, shareText, solution, splitOf100 } from '../src/acids/data'
 import { ACID_LESSONS } from '../src/acids/lessons'
+import { ACID_SKILLS, acidsFromId, PAIRS } from '../src/practice/acids'
 import { MODELS } from '../src/acids/structures'
 
 const dist = (id: string, a: number, b: number) => {
@@ -126,5 +127,47 @@ describe('acids lessons', () => {
     expect(solution(acidById('acetic'), 0.1).pH).toBeGreaterThan(solution(acidById('hcl'), 0.1).pH)
     expect(acidById('hf').pKa!).toBeLessThan(acidById('hcn').pKa!)
     expect(shareText(solution(acidById('acetic'), 0.001).split)).toBe('about 12 in 100')
+  })
+})
+
+describe('acids practice cards', () => {
+  it('every skill makes valid cards that survive a round trip through their ID', () => {
+    for (const [kind, s] of Object.entries(ACID_SKILLS))
+      for (let i = 0; i < 40; i++) {
+        const id = s.random()
+        const [k, ...p] = id.split(':')
+        expect(k).toBe(kind)
+        const q = acidsFromId(k, p)!
+        expect(q, id).not.toBeNull()
+        expect(q.topic).toBe('acids')
+        expect(new Set(q.choices).size, id).toBe(q.choices.length)
+        expect(q.answer).toBeGreaterThanOrEqual(0)
+        expect(q.answer).toBeLessThan(q.choices.length)
+      }
+  })
+  it('answers agree with the checked data', () => {
+    expect(acidsFromId('abph', ['hcl', '0.01'])!.choices[acidsFromId('abph', ['hcl', '0.01'])!.answer]).toBe('2')
+    for (const a of ACIDS) {
+      const q = acidsFromId('abstrong', [a.id])!
+      expect(q.answer).toBe(a.strength === 'strong' ? 0 : 1)
+      const c = acidsFromId('abconj', [a.id])!
+      expect(c.choices[c.answer]).toBe(a.base.formula)
+    }
+    const pk = (id: string) => ACIDS.find((a) => a.id === id)?.pKa
+    PAIRS.forEach((p, i) => {
+      const q = acidsFromId('abstronger', [String(i)])!
+      expect(q.choices[q.answer]).toContain(formulaOf(p.win, 'acid'))
+      // Where both have a recorded pKa, the "stronger" one has the lower pKa.
+      const lose = p.win === p.a ? p.b : p.a
+      if (pk(p.win) !== undefined && pk(lose) !== undefined) expect(pk(p.win)!).toBeLessThan(pk(lose)!)
+      if (pk(lose) !== undefined && pk(p.win) === undefined) expect(ACIDS.find((a) => a.id === p.win)?.strength).toBe('strong')
+    })
+    const q = acidsFromId('abpka', ['acetic', 'formic'])!
+    expect(q.choices[q.answer]).toBe('Formic acid')
+  })
+  it('rejects bad IDs', () => {
+    expect(acidsFromId('abph', ['acetic', '0.1'])).toBeNull()
+    expect(acidsFromId('abstronger', ['99'])).toBeNull()
+    expect(acidsFromId('abconj', ['nope'])).toBeNull()
   })
 })

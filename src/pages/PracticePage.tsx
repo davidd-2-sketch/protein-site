@@ -39,7 +39,7 @@ const IDLE = { kind: 'vsepr' as const, before: idealState(4, 0), after: idealSta
 
 /** Topics in the same course groups as the top bar. */
 const GROUPS: { name: string; topics: Topic[] }[] = [
-  { name: 'General Chem', topics: ['lewis', 'shapes', 'orbitals', 'mo', 'polarity', 'trends'] },
+  { name: 'General Chem', topics: ['lewis', 'shapes', 'orbitals', 'mo', 'polarity', 'acids', 'trends'] },
   { name: 'Organic', topics: ['stereo', 'conform', 'reactions'] },
   { name: 'Biochem', topics: ['amino', 'protein', 'enzymes'] },
 ]
@@ -74,6 +74,10 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
       const a = aminoByThree(revealed && visual.after?.three ? visual.after.three : visual.three)
       return { kind: 'illustrative', name: revealed ? a.name : 'Amino acid', source: 'computed 3D shape from PubChem' }
     }
+    case 'acid3d': {
+      const list = revealed && visual.after ? visual.after : visual.molecules
+      return { kind: 'illustrative', name: list.length > 1 ? 'Side by side' : list[0].form === 'acid' ? 'Acid' : 'Conjugate base', source: 'computed 3D shape from PubChem' }
+    }
     default:
       return null // charts carry their own "Schematic" / "Example numbers" tag
   }
@@ -82,7 +86,7 @@ function labelFor(visual: Visual, revealed: boolean): ModelLabel | null {
 export default function PracticePage() {
   const [params] = useSearchParams()
   const linkedTopic = TOPICS.find((t) => t.id === params.get('topic'))?.id
-  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'conform', 'reactions', 'polarity', 'amino', 'protein', 'enzymes'])
+  const [savedTopics, setSavedTopics] = useStoredState<Topic[]>('ps.practice.topics', ['lewis', 'shapes', 'orbitals', 'mo', 'trends', 'stereo', 'conform', 'reactions', 'polarity', 'acids', 'amino', 'protein', 'enzymes'])
   /** Arriving from a "Practice this topic" link: just that topic, until the student changes it. */
   const [linked, setLinked] = useState<Topic[] | null>(linkedTopic ? [linkedTopic] : null)
   const topics = linked ?? savedTopics

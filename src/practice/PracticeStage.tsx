@@ -45,6 +45,11 @@ import AminoLabels from '../amino/AminoLabels'
 import { AminoScene } from '../amino/AminoScene'
 import { aminoByThree } from '../amino/data'
 import { formAt, neutralForm } from '../amino/forms'
+import AcidLabels from '../acids/AcidLabels'
+import { AcidScene } from '../acids/AcidScene'
+import Beaker from '../acids/Beaker'
+import { acidById } from '../acids/data'
+import '../pages/AcidsPage.css'
 import type { Interaction, LewisCard, Visual } from './questions'
 
 /** What a click or build card reports: right or not, and what to tell the student. */
@@ -104,6 +109,8 @@ export default function PracticeStage({ visual, revealed, interaction, onAttempt
           <EnzymePracticeStage structure={visual.structure} after={visual.after} highlight={visual.highlight} revealed={revealed} />
         </Suspense>
       )
+    case 'acid3d':
+      return <AcidStage visual={visual} revealed={revealed} />
     case 'amino3d':
       return <AminoStage visual={visual} revealed={revealed} />
     case 'hemo3d':
@@ -239,6 +246,26 @@ function AminoStage({ visual, revealed }: { visual: Extract<Visual, { kind: 'ami
   return (
     <div className="practice-canvas" ref={host}>
       {scene && <AminoLabels scene={scene} version={view} />}
+    </div>
+  )
+}
+
+/** Acids and conjugate bases in 3D; after answering, optionally a beaker of 100 molecules. */
+function AcidStage({ visual, revealed }: { visual: Extract<Visual, { kind: 'acid3d' }>; revealed: boolean }) {
+  const [host, scene] = useScene((el) => new AcidScene(el))
+  const list = revealed && visual.after ? visual.after : visual.molecules
+  const key = list.map((m) => m.id + m.form).join()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => scene?.setView(list), [scene, key])
+  const beaker = revealed ? visual.beakerAfter : undefined
+  return (
+    <div className="practice-canvas" ref={host}>
+      {scene && <AcidLabels scene={scene} version={key} />}
+      {beaker && (
+        <div className="ab-practice-beaker">
+          <Beaker acid={acidById(beaker.id)} conc={beaker.conc} compact />
+        </div>
+      )}
     </div>
   )
 }

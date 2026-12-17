@@ -36,7 +36,7 @@ export const COURSES: Course[] = [
       { to: '/orbitals', icon: 'orbitals', title: 'Orbitals', desc: 'Where electrons live, shown as 3D clouds.', practice: 'orbitals' },
       { to: '/mo', icon: 'mo', title: 'MO theory', desc: 'Bonding and antibonding orbitals, bond order, and why O₂ is magnetic.', practice: 'mo' },
       { to: '/polarity', icon: 'polarity', title: 'Polarity', desc: 'Which molecules have a + end and a − end, and why.', practice: 'polarity' },
-      { to: '/acids-bases', icon: 'acids', title: 'Acids and bases', desc: 'What pH means, strong vs weak acids, and why some acids give away H⁺ more easily.' },
+      { to: '/acids-bases', icon: 'acids', title: 'Acids and bases', desc: 'What pH means, strong vs weak acids, and why some acids give away H⁺ more easily.', practice: 'acids' },
       { to: '/trends', icon: 'trends', title: 'Periodic trends', desc: 'How atoms change in size and pull across the table.', practice: 'trends' },
     ],
   },

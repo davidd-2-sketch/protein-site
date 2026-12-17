@@ -76,6 +76,9 @@ export const modelById = (id: string) => {
 
 /* ------------------------------------------------------------------ the math */
 
+/** The three concentrations (mol/L) students can pick. */
+export const CONCENTRATIONS = [0.1, 0.01, 0.001]
+
 /** Water's ion product at 25 °C. */
 export const KW = 1e-14
 

@@ -22,6 +22,24 @@
   background: var(--line-strong);
 }
 
+/* Practice: the beaker appears in a corner after answering. */
+.ab-practice-beaker {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: min(340px, calc(100% - 24px));
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 12px);
+  background: rgba(13, 14, 39, 0.88);
+  border: 1px solid var(--line);
+  z-index: 2;
+}
+@media (max-width: 899px) {
+  .ab-practice-beaker .ab-key {
+    display: none;
+  }
+}
+
 /* ---------- beaker card ---------- */
 .ab-beaker {
   margin: 0;
